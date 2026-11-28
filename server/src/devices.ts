@@ -15,6 +15,7 @@ import {
 } from './protocol.js';
 
 export const PAIRING_TTL_MS = 10 * 60 * 1000;
+export const MAX_QUEUED_COMMANDS = 200;
 
 export interface DeviceRow {
   id: string;
@@ -197,6 +198,11 @@ export class DeviceService {
     const parsed = spec.payload.safeParse(rawPayload ?? {});
     if (!parsed.success) throw new HttpError(400, 'Charge utile invalide : ' + parsed.error.issues.map((i) => i.path.join('.') + ' ' + i.message).join(', '));
     const payload = JSON.stringify(parsed.data);
+    if (user) {
+      // NC-004 : une file de commandes ne doit pas grossir sans limite pour un appareil hors ligne
+      const queued = (this.db.prepare("SELECT COUNT(*) AS n FROM commands WHERE device_id = ? AND status IN ('queued','sent') AND exp > ?").get(deviceId, nowMs()) as { n: number }).n;
+      if (queued >= MAX_QUEUED_COMMANDS) throw new HttpError(429, 'Trop de commandes en attente pour cet appareil');
+    }
 
     this.db.exec('BEGIN IMMEDIATE');
     try {

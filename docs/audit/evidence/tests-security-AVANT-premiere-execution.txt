@@ -1,0 +1,10 @@
+     × utilise l'adresse ajoutee par le proxy de confiance (la plus a droite), jamais celle fournie par le client 161ms
+     × coupe la connexion temps reel a la deconnexion 2109ms
+     × coupe la connexion quand l'utilisateur est desactive, et qu'une session est revoquee depuis une autre 2107ms
+     × masque le jeton dans l'URL journalisee 324ms
+     × limite le nombre de commandes en attente par appareil hors ligne 455ms
+     × purge les sessions expirees, les codes d'association perimes et les anciennes commandes 74ms
+     × definit un delai de reception des requetes (anti-slowloris) 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  7 failed | 11 passed (18)

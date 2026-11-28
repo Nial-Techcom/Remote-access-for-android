@@ -2,7 +2,11 @@
 
 Plateforme personnelle auto-hébergée pour gérer plusieurs téléphones depuis un téléphone principal : commandes à distance, bibliothèque Navidrome, lecture en streaming ou hors ligne, sortie Bluetooth indépendante par téléphone, et, sur Android, visualisation et contrôle de l'écran avec consentement.
 
-**État du projet : phase 1 (analyse et conception). Aucun code applicatif n'est encore écrit.**
+**État du projet : v0.1.1 (préversion). Le serveur, le déploiement et l'audit du serveur sont faits ; les applications mobiles (Client Android, Controller Flutter, Client iOS) ne sont pas encore écrites.**
+
+- Installation : [INSTALLATION.md](INSTALLATION.md) · Mise à jour : [UPDATE.md](UPDATE.md) · Sécurité : [SECURITY.md](SECURITY.md) · Historique : [CHANGELOG.md](CHANGELOG.md)
+- Protocole : [docs/protocole/](docs/protocole/README.md) · Audit : [docs/audit/2026-11-28-audit-v0.1.1.md](docs/audit/2026-11-28-audit-v0.1.1.md)
+- Ne pas exposer sur Internet avant la v1.0.0 (voir les limites de l'audit).
 
 ## Composants
 
@@ -22,7 +26,7 @@ Plateforme personnelle auto-hébergée pour gérer plusieurs téléphones depuis
 
 ## Feuille de route
 
-Le développement avance par étapes validées une à une (v0.1.0 à v1.0.0). `INSTALLATION.md`, `UPDATE.md`, `update.sh`, les releases versionnées et l'audit de sécurité avec corrections sont prévus aux étapes 10 à 12 du plan.
+Le développement avance par étapes validées une à une (v0.1.0 à v1.0.0). Étapes 1, 2, 3, 6, 7 (côté serveur), 10 (partiel) et l'audit du serveur sont faits. Restent : applications mobiles (étapes 4, 5, 8, 9), tests sur appareils réels et audit complet (v1.0.0).
 
 ## Principes
 

@@ -104,6 +104,20 @@ check "restauration : bob a disparu, alice est la, service up" '! users | grep -
 printf 'x' >> "$OUT"
 if "$NIAL_ROOT/current/scripts/restore.sh" "$OUT" --yes >/dev/null 2>&1; then ko "sauvegarde alteree acceptee"; else ok "sauvegarde alteree refusee"; fi
 
+if command -v gpg >/dev/null 2>&1; then
+  echo "== Sauvegarde chiffree"
+  echo "phrase-de-passe-de-test-longue" > "$T/pass"; chmod 600 "$T/pass"
+  ENC="$(BACKUP_PASSPHRASE_FILE="$T/pass" "$NIAL_ROOT/current/scripts/backup.sh" | tail -n1)"
+  check "la sauvegarde chiffree est un fichier .gpg illisible sans la phrase de passe" '[[ "$ENC" == *.gpg ]] && ! tar -tzf "$ENC" >/dev/null 2>&1 && ! grep -aq "SQLite format" "$ENC"'
+  ( load_env; printf 'un-mot-de-passe-solide-789\n' | "$NODE" --no-warnings "$NIAL_ROOT/current/dist/cli.js" create-admin carol >/dev/null )
+  BACKUP_PASSPHRASE_FILE="$T/pass" "$NIAL_ROOT/current/scripts/restore.sh" "$ENC" --yes >/dev/null
+  for _ in $(seq 1 30); do health && break; sleep 1; done
+  check "restauration chiffree : carol (creee apres la sauvegarde) a disparu, alice est la" '! users | grep -q "^carol" && users | grep -q "^alice" && health'
+  echo "mauvaise-phrase" > "$T/mauvaise"
+  if BACKUP_PASSPHRASE_FILE="$T/mauvaise" "$NIAL_ROOT/current/scripts/restore.sh" "$ENC" --yes >/dev/null 2>&1; then ko "mauvaise phrase de passe acceptee"; else ok "mauvaise phrase de passe refusee"; fi
+  check "le service est toujours en marche apres l'echec de restauration" 'sleep 1; health'
+fi
+
 echo "== Retour arriere manuel"
 "$NIAL_ROOT/current/scripts/update.sh" --rollback --yes >/dev/null
 for _ in $(seq 1 30); do health && break; sleep 1; done

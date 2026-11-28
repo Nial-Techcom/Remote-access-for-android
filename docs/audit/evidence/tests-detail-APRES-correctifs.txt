@@ -1,0 +1,102 @@
+
+ RUN  v5.1.0 /home/claude/remote-access-for-android/server
+
+(node:3002) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > ne revele ni trace d'appel, ni chemin interne, ni version de framework dans les erreurs 18ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > refuse les corps de requete trop gros (413) et les methodes inattendues 6ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > resiste aux injections SQL : aucune erreur 500, base intacte, aucun contournement 193ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > ignore l'affectation de masse : un utilisateur ne peut pas s'elever ni activer un appareil par champs supplementaires 68ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > matrice des permissions : routes d'administration refusees aux non-admins (403) et aux anonymes (401) 73ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > n'autorise aucune origine CORS par defaut 3ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > un message d'authentification d'appareil enregistre ne peut pas etre rejoue sur une autre connexion 218ms
+ ✓ test/security.test.ts > API : entrees hostiles et fuites d'information > une connexion WebSocket non authentifiee est coupee et les messages geants sont refuses 6ms
+ ✓ test/security.test.ts > limitation de debit (valeurs de production) > bloque la force brute sur /login (429 apres 10 requetes par minute) 293ms
+ ✓ test/security.test.ts > limitation de debit (valeurs de production) > bloque le devinage de codes d'association 29ms
+ ✓ test/security.test.ts > constat NC-001 : adresse IP falsifiable derriere un proxy qui ajoute X-Forwarded-For > utilise l'adresse ajoutee par le proxy de confiance (la plus a droite), jamais celle fournie par le client 121ms
+ ✓ test/security.test.ts > constat NC-002 : un Controller dont la session est revoquee continue de recevoir des evenements > coupe la connexion temps reel a la deconnexion 107ms
+ ✓ test/security.test.ts > constat NC-002 : un Controller dont la session est revoquee continue de recevoir des evenements > coupe la connexion quand l'utilisateur est desactive, et qu'une session est revoquee depuis une autre 254ms
+ ✓ test/security.test.ts > constat NC-002 : un Controller dont la session est revoquee continue de recevoir des evenements > ne diffuse plus rien a un utilisateur supprime ou a qui l'acces a ete retire 417ms
+ ✓ test/security.test.ts > constat NC-003 : les liens de flux signes ne doivent pas etre ecrits dans les journaux > masque le jeton dans l'URL journalisee 333ms
+ ✓ test/security.test.ts > constat NC-004 : croissance non bornee (file de commandes, tables de sessions) > limite le nombre de commandes en attente par appareil hors ligne 407ms
+ ✓ test/security.test.ts > constat NC-004 : croissance non bornee (file de commandes, tables de sessions) > purge les sessions expirees, les codes d'association perimes et les anciennes commandes 60ms
+ ✓ test/security.test.ts > constat NC-005 : delais de requete > definit un delai de reception des requetes (anti-slowloris) 11ms
+ ✓ test/security.test.ts > constat NC-002b : role mis en cache sur la connexion temps reel > un administrateur retrograde perd ses droits sur sa connexion deja ouverte 201ms
+ ✓ test/security.test.ts > matrice exhaustive permission x commande > chaque commande exige exactement sa permission : refusee sans elle (403), acceptee avec elle 177ms
+(node:3013) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/devices.test.ts > association des appareils > suit le parcours code -> enregistrement -> validation -> connexion 20ms
+ ✓ test/devices.test.ts > association des appareils > un code d'association est a usage unique 8ms
+ ✓ test/devices.test.ts > association des appareils > refuse un code inconnu et une cle publique invalide 6ms
+ ✓ test/devices.test.ts > association des appareils > refuse la connexion avec une mauvaise signature, un defi rejoue ou un horodatage perime 9ms
+ ✓ test/devices.test.ts > association des appareils > refuse un appareil inconnu 2ms
+ ✓ test/devices.test.ts > association des appareils > ferme une connexion qui ne s'authentifie pas ou envoie du binaire/JSON invalide 6ms
+ ✓ test/devices.test.ts > commandes signees > livre une commande dont la signature se verifie avec la cle epinglee a l'association 10ms
+ ✓ test/devices.test.ts > commandes signees > numerote les commandes de facon strictement croissante, avec nonce unique et expiration 12ms
+ ✓ test/devices.test.ts > commandes signees > met en file les commandes d'un appareil hors ligne puis les livre dans l'ordre a la reconnexion 115ms
+ ✓ test/devices.test.ts > commandes signees > n'envoie pas une commande expiree 164ms
+ ✓ test/devices.test.ts > commandes signees > valide strictement les charges utiles 21ms
+ ✓ test/devices.test.ts > commandes signees > ne diffuse l'etat de l'appareil qu'aux utilisateurs autorises et l'expose dans l'API 159ms
+ ✓ test/devices.test.ts > permissions et isolation > cache les appareils aux utilisateurs sans acces (404, pas d'enumeration) 58ms
+ ✓ test/devices.test.ts > permissions et isolation > applique les droits accordes appareil par appareil 68ms
+ ✓ test/devices.test.ts > permissions et isolation > n'accorde jamais le controle d'ecran par defaut 8ms
+ ✓ test/devices.test.ts > permissions et isolation > un utilisateur non admin ne peut pas accorder les permissions d'ecran, meme sur son appareil 51ms
+ ✓ test/devices.test.ts > permissions et isolation > journalise le partage d'ecran quand l'administrateur l'a explicitement autorise 20ms
+ ✓ test/devices.test.ts > permissions et isolation > revoque un appareil immediatement : notification, coupure, plus de reconnexion possible 211ms
+ ✓ test/devices.test.ts > temps reel Controller > authentifie par premier message (pas par URL), envoie un instantane et relaie les evenements 88ms
+ ✓ test/devices.test.ts > temps reel Controller > refuse un Controller avec un mauvais jeton 2ms
+ ✓ test/devices.test.ts > temps reel Controller > refuse l'ordre d'un Controller sans permission sur l'appareil 89ms
+ ✓ test/devices.test.ts > base de donnees > ne contient aucune cle privee d'appareil et hache les codes d'association 1ms
+(node:3024) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/auth.test.ts > authentification > refuse les routes protegees sans jeton 24ms
+ ✓ test/auth.test.ts > authentification > connecte un utilisateur et donne la meme reponse pour compte inconnu et mauvais mot de passe 136ms
+ ✓ test/auth.test.ts > authentification > verrouille le compte apres des echecs repetes, sans le signaler 194ms
+ ✓ test/auth.test.ts > authentification > applique le politique de mot de passe 0ms
+ ✓ test/auth.test.ts > authentification > fait tourner le jeton de rafraichissement et detecte sa reutilisation 85ms
+ ✓ test/auth.test.ts > authentification > revoque la session a la deconnexion 52ms
+ ✓ test/auth.test.ts > authentification > refuse la gestion des utilisateurs a un simple utilisateur 96ms
+ ✓ test/auth.test.ts > authentification > empeche de supprimer ou retrograder le dernier administrateur 65ms
+ ✓ test/auth.test.ts > authentification > reinitialise un mot de passe avec un jeton a usage unique et coupe les sessions 157ms
+ ✓ test/auth.test.ts > authentification > ne stocke ni mot de passe ni jeton en clair 2ms
+ ✓ test/auth.test.ts > authentification > envoie des en-tetes de securite 2ms
+(node:3035) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/streams.test.ts > liens signes (unitaire) > accepte un lien valide, refuse expire, altere, mauvais secret, mauvais format 2ms
+ ✓ test/streams.test.ts > liens signes (unitaire) > supporte la rotation : un ancien secret reste valide en verification 0ms
+ ✓ test/streams.test.ts > streaming direct / relais > envoie l'audio avec un lien signe et gere les requetes Range (reprise) 37ms
+ ✓ test/streams.test.ts > streaming direct / relais > refuse un lien altere, expire ou sans signature 18ms
+ ✓ test/streams.test.ts > streaming direct / relais > ne donne un lien de flux que pour les pistes envoyees a cet appareil 25ms
+ ✓ test/streams.test.ts > streaming direct / relais > coupe l'acces d'un appareil revoque meme avec un lien encore valide 22ms
+ ✓ test/streams.test.ts > streaming direct / relais > ne laisse pas un identifiant malveillant atteindre Navidrome 3ms
+ ✓ test/streams.test.ts > identifiants Navidrome > ne fuient dans aucune reponse API, lien, message temps reel ni journal 32ms
+ ✓ test/streams.test.ts > identifiants Navidrome > renvoie la bibliotheque sous forme de DTO sans champ interne 13ms
+ ✓ test/streams.test.ts > envoi de playlists > mode streaming : envoie la liste de pistes a l'appareil 17ms
+ ✓ test/streams.test.ts > envoi de playlists > mode telechargement : manifeste avec SHA-256 exacts, sans retelecharger ce qui est en cache 40ms
+ ✓ test/streams.test.ts > envoi de playlists > mode hybride : manifeste puis lecture en mode hybride 12ms
+ ✓ test/streams.test.ts > envoi de playlists > refuse le telechargement vers un appareil hors ligne et les identifiants invalides 124ms
+(node:3046) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/cli.test.ts > CLI : sauvegarde > produit une copie valide meme avec un nom de fichier hostile 141ms
+(node:3064) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/db.test.ts > migrations > cree le schema et reste idempotent a la reouverture 6ms
+ ✓ test/db.test.ts > migrations > refuse de demarrer sur une base plus recente que le serveur 7ms
+ ✓ test/config.test.ts > configuration > accepte une configuration valide et genere un secret de flux protege (0600) 5ms
+ ✓ test/config.test.ts > configuration > exige HTTPS en production 1ms
+ ✓ test/config.test.ts > configuration > exige une passerelle de flux ou le relais 1ms
+ ✓ test/config.test.ts > configuration > refuse les secrets de flux trop courts et lit les secrets depuis un fichier 1ms
+ ✓ test/config.test.ts > configuration > ignore tout multiplicateur de limites de debit hors tests 1ms
+ ✓ test/vectors.test.ts > vecteurs du protocole > chaine a signer d'une commande : construction documentee == code du serveur 2ms
+ ✓ test/vectors.test.ts > vecteurs du protocole > la signature Ed25519 de la commande se verifie avec la cle publique documentee 2ms
+ ✓ test/vectors.test.ts > vecteurs du protocole > defi d'authentification de l'appareil : chaine documentee == code du serveur, signature DER ECDSA acceptee 1ms
+ ✓ test/vectors.test.ts > vecteurs du protocole > le fichier de vecteurs est present et marque comme cles de test 0ms
+
+ Test Files  8 passed (8)
+      Tests  78 passed (78)
+   Start at  19:05:07
+   Duration  7.61s (tests 90%, import 9%, transform 1%)
+
+    Isolate  8 workers spawned · ~72ms startup each (spawn + environment, per file)
+             at least ~507ms faster with isolate: false — reuses workers across files instead of one per file
+

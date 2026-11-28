@@ -7,6 +7,9 @@ import { openDb } from './db.js';
 import { AuthService, HttpError } from './auth.js';
 import { Audit } from './audit.js';
 
+// NC-006 : fichiers crees en 0600 / dossiers en 0700 meme si le service n'est pas lance par systemd (UMask=0077).
+process.umask(0o077);
+
 const dataDir = process.env['DATA_DIR'];
 if (!dataDir) { console.error('DATA_DIR est obligatoire'); process.exit(2); }
 const [cmd, ...args] = process.argv.slice(2);
@@ -51,7 +54,7 @@ try {
       const [dest] = args;
       if (!dest) throw new Error('Usage : backup <fichier-destination>');
       mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
-      db.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
+      db.prepare('VACUUM INTO ?').run(dest); // NC-007 : chemin lie en parametre, jamais concatene dans le SQL
       chmodSync(dest, 0o600);
       console.log(`Sauvegarde ecrite : ${dest}`);
       break;

@@ -1,0 +1,40 @@
+== Construction des releases de test
+== Installation
+[nial] ATTENTION : Editez /tmp/tmp.2lCYCxXmXJ/etc/nial.env (PUBLIC_URL, NAVIDROME_URL, NAVIDROME_USER) puis creez /tmp/tmp.2lCYCxXmXJ/etc/navidrome.pass.
+  OK   version 0.1.0 installee
+  OK   configuration creee, droits 640
+  OK   dossiers sensibles en 700
+  OK   sans mot de passe Navidrome : le serveur refuse de demarrer avec une erreur de configuration explicite
+  OK   serveur 0.1.0 repond sur /api/health
+  OK   administrateur cree
+== Mise a jour 0.1.0 -> 0.1.1
+  OK   version 0.1.1 en service
+  OK   version precedente enregistree
+  OK   sauvegarde pre-mise-a-jour creee (0600)
+  OK   les donnees survivent a la mise a jour
+== Archive alteree
+  OK   archive alteree refusee (SHA-256)
+  OK   rien n'a change apres le refus
+== Archive aux chemins dangereux
+  OK   archive a chemins dangereux refusee
+== Version defectueuse : retour arriere automatique
+  OK   mise a jour defectueuse annulee
+  OK   0.1.1 de nouveau en service
+  OK   base restauree (marqueur de la version defectueuse absent)
+  OK   dossier de la version defectueuse nettoye
+== Sauvegarde et restauration
+  OK   sauvegarde creee avec somme de controle
+  OK   la sauvegarde contient base, cle de signature et secrets de flux
+  OK   bob existe avant restauration
+  OK   restauration : bob a disparu, alice est la, service up
+  OK   sauvegarde alteree refusee
+== Sauvegarde chiffree
+  OK   la sauvegarde chiffree est un fichier .gpg illisible sans la phrase de passe
+  OK   restauration chiffree : carol (creee apres la sauvegarde) a disparu, alice est la
+  OK   mauvaise phrase de passe refusee
+  OK   le service est toujours en marche apres l'echec de restauration
+== Retour arriere manuel
+  OK   retour a 0.1.0, service up
+  OK   donnees conservees apres retour arriere
+
+Resultat : 28 reussis, 0 echoues

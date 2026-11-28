@@ -16,6 +16,8 @@ import { ManifestService } from './downloads.js';
 import { LinkService, registerStreamGateway } from './streams.js';
 import { Hub } from './realtime.js';
 import { permissionSchema, playbackModeSchema } from './protocol.js';
+import { housekeeping, type HousekeepingResult } from './housekeeping.js';
+import { logSerializers, trustedProxies } from './http.js';
 
 declare module 'fastify' {
   interface FastifyRequest { user?: AuthUser }
@@ -31,16 +33,18 @@ export interface AppContext {
   hub: Hub;
   audit: Audit;
   nav: NavidromeClient;
+  housekeeping: () => HousekeepingResult;
 }
 
 const username = z.string().min(3).max(40).regex(/^[A-Za-z0-9._-]+$/);
 const deviceName = z.string().trim().min(1).max(60);
 const capsSchema = z.array(permissionSchema).max(10);
 
-export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: typeof fetch } = {}): Promise<AppContext> {
+export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: typeof fetch; logStream?: NodeJS.WritableStream } = {}): Promise<AppContext> {
   const app = Fastify({
-    logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.range'] },
-    trustProxy: config.trustProxy,
+    logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.range'], serializers: logSerializers, ...(opts.logStream ? { stream: opts.logStream } : {}) },
+    // NC-001 : on ne fait confiance qu'au proxy local ; l'adresse client est celle ajoutee par CE proxy (la plus a droite).
+    trustProxy: config.trustProxy ? trustedProxies : false,
     bodyLimit: 64 * 1024,
     // Les liens signes (/s/<charge>.<signature>) depassent la limite par defaut de 100 caracteres.
     routerOptions: { maxParamLength: 512 },
@@ -56,6 +60,13 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   const links = new LinkService(config.streamSecrets, config.streamBaseUrl);
   const hub = new Hub(devices, auth, audit, links, app.log);
   const startedAt = Date.now();
+  // NC-005 : delais de reception des requetes (anti-slowloris). Sans effet sur les flux audio ni les WebSocket.
+  app.server.headersTimeout = 15_000;
+  app.server.requestTimeout = 30_000;
+  // NC-004 : purge au demarrage puis toutes les 6 h
+  const runHousekeeping = () => { try { const r = housekeeping(db); app.log.info(r, 'purge terminee'); return r; } catch (e) { app.log.warn({ err: e }, 'purge impossible'); return { sessions: 0, pairingCodes: 0, pendingDevices: 0, commands: 0, hashes: 0 }; } };
+  runHousekeeping();
+  const hkTimer = setInterval(runHousekeeping, 6 * 3600_000); hkTimer.unref();
 
   await app.register(helmet, { contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }, hsts: { maxAge: 63072000, includeSubDomains: true }, referrerPolicy: { policy: 'no-referrer' } });
   await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
@@ -136,6 +147,7 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   });
   app.post('/api/auth/logout', { preHandler: requireAuth }, async (req, reply) => {
     auth.revokeSession(me(req).sessionId);
+    hub.closeSession(me(req).sessionId);
     audit.log({ actorType: 'user', actorId: me(req).id, action: 'auth.logout', ip: req.ip });
     return reply.code(204).send();
   });
@@ -144,6 +156,7 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   app.delete('/api/auth/sessions/:id', { preHandler: requireAuth }, async (req, reply) => {
     const { id } = z.object({ id: z.string().max(64) }).parse(req.params);
     if (!auth.revokeSession(id, me(req).id)) return reply.code(404).send({ error: 'Session introuvable' });
+    hub.closeSession(id);
     audit.log({ actorType: 'user', actorId: me(req).id, action: 'auth.session_revoked', target: id, ip: req.ip });
     return reply.code(204).send();
   });
@@ -151,12 +164,14 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     const b = z.object({ current: z.string().max(256), next: z.string().max(256) }).parse(req.body);
     await auth.changePassword(me(req).id, b.current, b.next);
     auth.revokeAllSessions(me(req).id, me(req).sessionId);
+    hub.closeUser(me(req).id, me(req).sessionId);
     audit.log({ actorType: 'user', actorId: me(req).id, action: 'auth.password_changed', ip: req.ip });
     return reply.code(204).send();
   });
   app.post('/api/auth/reset', { config: strict(5) }, async (req, reply) => {
     const b = z.object({ token: z.string().min(10).max(200), newPassword: z.string().max(256) }).parse(req.body);
     const userId = await auth.resetWithToken(b.token, b.newPassword);
+    hub.closeUser(userId);
     audit.log({ actorType: 'user', actorId: userId, action: 'auth.password_reset', ip: req.ip });
     return reply.code(204).send();
   });
@@ -173,12 +188,14 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     const { id } = z.object({ id: z.string().max(64) }).parse(req.params);
     const b = z.object({ role: z.enum(['admin', 'user']).optional(), disabled: z.boolean().optional() }).parse(req.body);
     auth.updateUser(id, b);
+    if (b.disabled) hub.closeUser(id);
     audit.log({ actorType: 'user', actorId: me(req).id, action: 'user.update', target: id, ip: req.ip, details: b });
     return auth.getUser(id);
   });
   app.delete('/api/users/:id', { preHandler: requireAdmin }, async (req, reply) => {
     const { id } = z.object({ id: z.string().max(64) }).parse(req.params);
     auth.deleteUser(id);
+    hub.closeUser(id);
     audit.log({ actorType: 'user', actorId: me(req).id, action: 'user.delete', target: id, ip: req.ip });
     return reply.code(204).send();
   });
@@ -331,6 +348,6 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     });
   }
 
-  app.addHook('onClose', async () => hub.closeAll());
-  return { app, db, auth, devices, hub, audit, nav };
+  app.addHook('onClose', async () => { clearInterval(hkTimer); hub.closeAll(); });
+  return { app, db, auth, devices, hub, audit, nav, housekeeping: () => housekeeping(db) };
 }

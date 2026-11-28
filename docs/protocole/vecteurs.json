@@ -1,0 +1,30 @@
+{
+  "avertissement": "Cles de TEST uniquement. Ne jamais utiliser en production.",
+  "commande": {
+    "serverTestSeedHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "serverPublicKeySpkiB64": "MCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+    "payloadSha256": "08583a2ac3903bb8caeb486f606a666744feb780b24b18301ebe0e2a36ed79eb",
+    "signingString": "nial-cmd|1|11111111-2222-4333-8444-555555555555|playback.volume|aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee|1790000000000|1790000030000|7|bm9uY2Utc2FtcGxlLTE2Yg|08583a2ac3903bb8caeb486f606a666744feb780b24b18301ebe0e2a36ed79eb",
+    "enveloppe": {
+      "v": 1,
+      "id": "11111111-2222-4333-8444-555555555555",
+      "type": "playback.volume",
+      "deviceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "ts": 1790000000000,
+      "exp": 1790000030000,
+      "seq": 7,
+      "nonce": "bm9uY2Utc2FtcGxlLTE2Yg",
+      "payload": "{\"level\":0.5}",
+      "sig": "5of5zx/ZtOWNiyaipvujQZRZ8UgfZ2sc5vnpEaX5OFfNiSr54GO2aLCpGzNlghqrlQcvePRQDCNkMJcL3QRVDQ=="
+    }
+  },
+  "authentificationAppareil": {
+    "devicePublicKeySpkiB64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5tztQHPMz+IjATjOHKptLqvD1gdHh4FR7ypooa04mj3vFJTkSe4ckJ0ysZ2sFqfb8Nl6SODhZDdx5U9ZeWhb3w==",
+    "devicePrivateKeyPkcs8B64": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgF9bKuhTvN/K/2Nx+98wb0AJFNbqM5t9f6sm/gTSN7S6hRANCAATm3O1Ac8zP4iMBOM4cqm0uq8PWB0eHgVHvKmihrTiaPe8UlORJ7hyQnTKxnawWp9vw2XpI4OFkN3HlT1l5aFvf",
+    "deviceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    "nonce": "c2VydmVyLW5vbmNlLXNhbXBsZQ",
+    "ts": 1790000000000,
+    "signingString": "nial-auth|1|aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee|c2VydmVyLW5vbmNlLXNhbXBsZQ|1790000000000",
+    "signatureDerB64": "MEUCIBlWiMWy+8Lzs+gtRUNhceVNKMmPI/1y4e9LEB0PCn5jAiEAx8E2YSo6ArL9xNOGAKKdiZgNuuGbC6tUIbcglevJ21c="
+  }
+}

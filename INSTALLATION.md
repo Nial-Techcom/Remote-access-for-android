@@ -39,10 +39,10 @@ Dans l'interface de Navidrome → *Utilisateurs* → créez `nial-service`, **sa
 
 ## 4. Installer le serveur
 
-Remplacez `0.1.0` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et [`docs/releases/`](docs/releases/README.md)).
+Remplacez `0.1.1` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et [`docs/releases/`](docs/releases/README.md)).
 
 ```bash
-VERSION=0.1.0
+VERSION=0.1.1
 BASE=https://github.com/Flunch4456/Remote-access-for-android/releases/download/v$VERSION
 cd /root && mkdir -p nial-install && cd nial-install
 curl -fsSLO $BASE/nial-control-server-$VERSION.tar.gz
@@ -134,7 +134,8 @@ Voir [`UPDATE.md`](UPDATE.md).
 | `Configuration invalide : …` au démarrage | Variable manquante ou incorrecte | `journalctl -u nial-control -n 20`, corriger `nial.env` |
 | `/api/status` indique `"navidrome": false` | URL, compte ou mot de passe Navidrome incorrect | Tester `curl $NAVIDROME_URL/rest/ping.view?u=…` |
 | Les téléphones ne se connectent pas | Le proxy ne laisse pas passer les WebSocket, ou `PUBLIC_URL` incorrect | Vérifier `wss://…/ws/device` ; Caddy gère les WebSocket par défaut |
-| Toutes les IP apparaissent comme `127.0.0.1` | `TRUST_PROXY=0` derrière un proxy | Mettre `TRUST_PROXY=1` (uniquement derrière un proxy local de confiance) |
+| Toutes les IP apparaissent comme `127.0.0.1` | `TRUST_PROXY=0` derrière un proxy | Mettre `TRUST_PROXY=1` (uniquement derrière un proxy **sur la même machine**) |
+| Les limites de débit bloquent tout le monde à la fois | Le proxy est sur une **autre** machine : seul le proxy local (127.0.0.1) est de confiance, toutes les requêtes semblent venir du proxy | Installer Caddy dans le même conteneur que NIAL CONTROL |
 | La lecture démarre puis s'arrête (`429`) | Plus de 4 transferts simultanés pour un appareil | Normal : limite de protection |
 | `La base de données est en version N, plus récente…` | Retour arrière sans restaurer la base | Voir `UPDATE.md`, section « Retour arrière » |
 

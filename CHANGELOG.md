@@ -4,7 +4,26 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 
 ## [Non publie]
 
-## [0.1.0] - 2026-11-13
+## [0.1.1] - 2026-11-28
+Premiere version publiee du serveur. Elle integre les corrections de l'audit de securite
+([rapport](docs/audit/2026-11-28-audit-v0.1.1.md)). La version 0.1.0 n'a jamais ete publiee.
+### Securite
+- NC-002 (elevee) : les connexions temps reel d'un Controller sont coupees des que sa session est revoquee,
+  que l'utilisateur est desactive/supprime ou change de mot de passe ; le role est relu a chaque ordre
+  (un administrateur retrograde perdait ses droits seulement a la reconnexion).
+- NC-001 : adresse IP du client non falsifiable derriere un reverse proxy (seul le proxy local est de confiance).
+- NC-003 : les liens de flux signes ne sont plus ecrits dans les journaux.
+- NC-004 : file de commandes plafonnee a 200 par appareil ; purge des sessions, codes et commandes perimes.
+- NC-005 : delais de reception des requetes (15 s en-tetes, 30 s requete).
+- NC-006 : fichiers crees en 0600 et dossiers en 0700 quelle que soit la configuration du service.
+- NC-007 : chemin de sauvegarde lie en parametre SQL au lieu d'etre concatene.
+### Ajoute
+- Refus de demarrer sur une base plus recente que le serveur (protege les retours arriere).
+- Sauvegarde chiffree (gpg, AES-256) et restauration chiffree testees.
+- ESLint avec analyse de securite, 78 tests dont 20 tests de securite, test de bout en bout
+  installation / mise a jour / retour arriere (28 verifications), configuration gitleaks.
+
+## [0.1.0] - 2026-11-13 (interne, non publiee)
 ### Ajoute
 - Serveur central (Fastify + SQLite) : comptes (Argon2id), sessions a jeton rotatif, roles admin/utilisateur.
 - Association d'appareils par code a usage unique et cle ECDSA P-256 ; revocation immediate.

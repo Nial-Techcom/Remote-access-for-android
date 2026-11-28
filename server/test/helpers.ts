@@ -68,7 +68,7 @@ export async function startMockNavidrome(): Promise<MockNav> {
 
 export interface Harness { ctx: AppContext; nav: MockNav; base: string; wsBase: string; dir: string; stop: () => Promise<void> }
 
-export async function startHarness(overrides: Partial<Config> = {}): Promise<Harness> {
+export async function startHarness(overrides: Partial<Config> = {}, extra: { logStream?: NodeJS.WritableStream } = {}): Promise<Harness> {
   const nav = await startMockNavidrome();
   const dir = mkdtempSync(join(tmpdir(), 'nial-test-'));
   const config: Config = {
@@ -76,7 +76,7 @@ export async function startHarness(overrides: Partial<Config> = {}): Promise<Har
     navidromeUrl: nav.url, navidromeUser: NAV_USER, navidromePassword: NAV_PASS, streamBaseUrl: 'http://stream.test', relayEnabled: true,
     allowedOrigins: [], streamSecrets: [STREAM_SECRET], rateLimitMultiplier: 100, ...overrides,
   };
-  const ctx = await buildApp(config);
+  const ctx = await buildApp(config, { logStream: extra.logStream });
   await ctx.app.listen({ host: '127.0.0.1', port: 0 });
   const port = (ctx.app.server.address() as AddressInfo).port;
   const base = `http://127.0.0.1:${port}`;

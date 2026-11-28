@@ -16,7 +16,7 @@ jobs:
       - name: La version de l'étiquette doit correspondre à server/package.json
         run: |
           [ "v$(node -p "require('./server/package.json').version")" = "${GITHUB_REF_NAME}" ] || { echo "Etiquette ${GITHUB_REF_NAME} != version du paquet"; exit 1; }
-      - run: (cd server && npm ci && npm run typecheck && npm test && npm audit --omit=dev --audit-level=high)
+      - run: (cd server && npm ci && npm run typecheck && npm run lint && npm test && npm audit --omit=dev --audit-level=high)
       - run: shellcheck -x -S warning scripts/*.sh && bash scripts/test-update-cycle.sh
       - run: scripts/package-release.sh release-out
       - uses: actions/attest-build-provenance@v2

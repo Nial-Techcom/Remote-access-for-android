@@ -19,7 +19,6 @@ export interface Playlist { id: string; name: string; songCount: number; duratio
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 export const isValidId = (s: unknown): s is string => typeof s === 'string' && ID_RE.test(s);
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export class NavidromeError extends Error {
   constructor(message: string, public status = 502) { super(message); }
 }

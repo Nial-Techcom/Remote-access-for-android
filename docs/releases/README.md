@@ -4,7 +4,8 @@ Chaque version publiée a sa fiche d'installation. Les versions `0.x` sont des *
 
 | Version | Contenu | Statut | Fiche |
 |---|---|---|---|
-| 0.1.0 | Serveur central complet (comptes, appareils, temps réel, Navidrome, flux signés, téléchargements) | Préversion | [v0.1.0](v0.1.0/INSTALLATION.md) |
+| 0.1.1 | Serveur central (comptes, appareils, temps réel, Navidrome, flux signés, téléchargements) + corrections de l'audit | Préversion | [v0.1.1](v0.1.1/INSTALLATION.md) |
+| 0.1.0 | Version interne, **jamais publiée** (remplacée par la 0.1.1 avant publication) | Retirée | — |
 
 Procédure générale : [`INSTALLATION.md`](../../INSTALLATION.md) · Mise à jour : [`UPDATE.md`](../../UPDATE.md) · Historique : [`CHANGELOG.md`](../../CHANGELOG.md)
 

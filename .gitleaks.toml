@@ -1,0 +1,19 @@
+# Configuration gitleaks : regles par defaut + exceptions ciblees pour des FAUSSES valeurs de test.
+# Aucune exception de chemin : un vrai secret ajoute dans server/test/ serait toujours detecte.
+title = "NIAL CONTROL"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Valeurs factices utilisees par les tests automatises (server/test/helpers.ts)"
+regexTarget = "match"
+regexes = [
+  '''navidrome-secret-password-DO-NOT-LEAK''',
+  '''test-stream-secret-0123456789-abcdefghijklmnop''',
+  '''correct-horse-battery-staple''',
+]
+
+[[allowlists]]
+description = "Vecteurs de test du protocole : cles de TEST publiees volontairement (fichier unique, marque comme tel)"
+paths = ['''docs/protocole/vecteurs\.json''']

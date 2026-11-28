@@ -27,6 +27,7 @@ export class Hub {
   private screenSessions = new Map<string, { deviceId: string; userId: string }>();
   private allowed = new Map<string, Set<string>>();
   private closing = false;
+  private sweeper: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly devs: DeviceService,
@@ -35,6 +36,22 @@ export class Hub {
     private readonly links: LinkService,
     private readonly log: { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void },
   ) {}
+
+  // ---------- revocation des connexions Controller (NC-002) ----------
+  closeSession(sessionId: string): void {
+    for (const c of [...this.controllers]) if (c.user.sessionId === sessionId) c.ws.close(4401, 'session revoked');
+  }
+  closeUser(userId: string, exceptSessionId?: string): void {
+    for (const c of [...this.controllers]) if (c.user.id === userId && c.user.sessionId !== exceptSessionId) c.ws.close(4401, 'session revoked');
+  }
+  /** Filet de securite : toute session devenue invalide par un autre chemin est coupee en moins de 30 s. */
+  startSweeper(): void {
+    if (this.sweeper) return;
+    this.sweeper = setInterval(() => {
+      for (const c of [...this.controllers]) if (!this.auth.authenticateSession(c.user.sessionId)) c.ws.close(4401, 'session expired');
+    }, 30_000);
+    this.sweeper.unref();
+  }
 
   // ---------- API utilisee par les routes REST ----------
   getPresence(deviceId: string): Presence | undefined { return this.presence.get(deviceId); }
@@ -132,6 +149,7 @@ export class Hub {
 
   // ---------- WebSocket appareil ----------
   registerRoutes(app: FastifyInstance): void {
+    this.startSweeper();
     app.get('/ws/device', { websocket: true, config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, (ws, req) => this.handleDevice(ws, req.ip));
     app.get('/ws/controller', { websocket: true, config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, (ws, req) => this.handleController(ws, req.ip));
   }
@@ -257,6 +275,10 @@ export class Hub {
       }
       // Le jeton peut expirer pendant la connexion : on le revalide a chaque message sensible via la session.
       if (!this.auth.authenticateSession(conn.user.sessionId)) return ws.close(4401, 'session expired');
+      // Le role peut avoir change depuis l'authentification (retrogradation) : on relit l'utilisateur a chaque ordre.
+      const fresh = this.auth.getUser(conn.user.id);
+      if (!fresh || fresh.disabled) return ws.close(4401, 'session revoked');
+      conn.user = { ...conn.user, role: fresh.role, username: fresh.username };
       const parsed = controllerCommand.safeParse(json);
       if (!parsed.success) {
         const base = controllerMessageSchema.safeParse(json);
@@ -278,6 +300,7 @@ export class Hub {
 
   closeAll(): void {
     this.closing = true;
+    if (this.sweeper) clearInterval(this.sweeper);
     for (const c of this.devices.values()) c.ws.close(1001, 'shutdown');
     for (const c of this.controllers) c.ws.close(1001, 'shutdown');
   }
