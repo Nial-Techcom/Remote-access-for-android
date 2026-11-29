@@ -1,0 +1,32 @@
+name: Client Android
+on:
+  push:
+    branches: [main]
+    paths: ['apps/android-client/**', 'docs/protocole/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['apps/android-client/**', 'docs/protocole/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Tests unitaires et APK
+        working-directory: apps/android-client
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain --stacktrace testDebugUnitTest assembleDebug 2>&1 | tee "$RUNNER_TEMP/android.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nial-client-debug-apk
+          path: apps/android-client/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh android-client "$RUNNER_TEMP/android.log" "${{ job.status }}"
