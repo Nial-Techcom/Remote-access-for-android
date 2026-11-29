@@ -176,7 +176,7 @@ Les APK/IPA sont dans la release GitHub, à côté de `SHA256SUMS`. Comptez 5 mi
 Sur un ordinateur (ou dans Termux) :
 
 ```bash
-VERSION=0.1.1
+VERSION=0.1.2
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 curl -fsSLO $BASE/SHA256SUMS
 curl -fsSLO $BASE/nial-controller-android-v$VERSION-clef-de-debug.apk
