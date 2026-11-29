@@ -1,8 +1,33 @@
-# Installation du serveur NIAL CONTROL
+# Installation de NIAL CONTROL
 
-Ce guide installe le **serveur central** dans un conteneur LXC (ou une VM) Debian sur Proxmox. L'installation des applications mobiles est décrite dans [`docs/releases/`](docs/releases/README.md), version par version.
+NIAL CONTROL se compose de **trois morceaux** qui doivent être installés dans cet ordre :
 
-> Ne mettez **pas** le serveur sur Internet avant d'avoir lu [la section sécurité](#6-exposer-le-serveur-sur-internet) et [le rapport d'audit](docs/audit/).
+```
+ 1. Le SERVEUR      → tourne 24 h/24 dans un conteneur Proxmox (LXC)
+ 2. Le CONTROLLER   → application sur TON téléphone principal (il pilote les autres)
+ 3. Le CLIENT       → application sur chaque téléphone à piloter
+```
+
+Pourquoi cet ordre : le Controller et le Client ne font rien seuls, ils parlent tous les deux au serveur. Sans serveur, il n'y a rien à qui se connecter.
+
+## Parcours complet en 8 étapes
+
+| # | Étape | Où | Détail |
+|---|---|---|---|
+| 1 | Prévoir l'accès en **HTTPS** (domaine ou Tailscale) | Internet | [§6](#6-exposer-le-serveur-sur-internet) |
+| 2 | Créer le conteneur Debian | Proxmox | [§2](#2-créer-le-conteneur-proxmox) |
+| 3 | Créer le compte Navidrome dédié | Navidrome | [§3](#3-créer-un-compte-navidrome-dédié) |
+| 4 | Installer le serveur | Conteneur | [§4](#4-installer-le-serveur) |
+| 5 | Configurer, créer ton compte admin, démarrer | Conteneur | [§5](#5-configurer-et-démarrer) |
+| 6 | Installer le **Controller** et te connecter | Ton téléphone | [Applications](#applications-controller-et-client) |
+| 7 | Installer le **Client** sur un 2e téléphone et l'associer | 2e téléphone | [Applications](#applications-controller-et-client) |
+| 8 | Tester une lecture | Controller | [Applications](#étape-8--tester-une-lecture) |
+
+**À savoir avant de commencer :**
+
+- Les applications **refusent le HTTP** : l'adresse du serveur doit commencer par `https://` avec un certificat reconnu par le téléphone. Un certificat « auto-signé » ne marche pas. Deux solutions simples : un vrai nom de domaine avec Caddy (certificat Let's Encrypt automatique), ou Tailscale (qui fournit des certificats HTTPS pour ses machines). C'est volontaire : tout ce qui passe (jetons, commandes) est ainsi chiffré.
+- Tout ce guide a été vérifié en simulation (installation, mise à jour, retour arrière) mais **pas encore sur un vrai Proxmox ni de vrais téléphones**. Si une étape échoue, copiez le message d'erreur : c'est exactement ce qu'il faut pour corriger.
+- Le dépôt s'appelle maintenant `Nial-Techcom/Remote-access-for-android` (GitHub redirige l'ancienne adresse).
 
 ## 1. Prérequis
 
@@ -43,7 +68,7 @@ Remplacez `0.1.1` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et 
 
 ```bash
 VERSION=0.1.1
-BASE=https://github.com/Flunch4456/Remote-access-for-android/releases/download/v$VERSION
+BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 cd /root && mkdir -p nial-install && cd nial-install
 curl -fsSLO $BASE/nial-control-server-$VERSION.tar.gz
 curl -fsSLO $BASE/SHA256SUMS
@@ -123,7 +148,59 @@ sudo /opt/nial-control/current/scripts/restore.sh /var/backups/nial-control/nial
 
 **Copiez les sauvegardes hors du conteneur** (autre machine, stockage Proxmox Backup Server…). **Sauvegardez aussi le conteneur lui-même** via la sauvegarde Proxmox habituelle. La clé `server-signing.key` est vitale : si elle est perdue, tous les téléphones doivent être ré-associés.
 
-## 8. Mises à jour et retour arrière
+## Applications (Controller et Client)
+
+Les APK/IPA sont dans la release GitHub, à côté de `SHA256SUMS`. Comptez 5 minutes par téléphone.
+
+### Télécharger et vérifier
+
+Sur un ordinateur (ou dans Termux) :
+
+```bash
+VERSION=0.1.1
+BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
+curl -fsSLO $BASE/SHA256SUMS
+curl -fsSLO $BASE/nial-controller-android-v$VERSION-clef-de-debug.apk
+curl -fsSLO $BASE/nial-client-android-v$VERSION-clef-de-debug.apk
+sha256sum -c --ignore-missing SHA256SUMS     # chaque ligne doit finir par : OK
+```
+
+Pourquoi vérifier : l'application aura accès à ton serveur. La somme prouve que le fichier est celui produit par GitHub, sans modification en route.
+
+### Étape 6 — Controller (ton téléphone principal)
+
+**Android :** transfère l'APK sur le téléphone, ouvre-le, autorise « Installer des applis inconnues » pour l'application qui l'ouvre, installe, puis **retire l'autorisation**. Ouvre *NIAL Controller*, saisis `https://ton-domaine`, ton identifiant admin (créé à l'étape 5) et ton mot de passe. L'icône nuage en haut à droite passe au vert : tu es connecté en temps réel.
+
+**iPhone :** il n'existe pas encore de Controller iPhone dans cette version ; utilise un téléphone Android comme Controller.
+
+### Étape 7 — Client (chaque téléphone à piloter)
+
+1. **Dans le Controller** : bouton **+** → donne un nom au téléphone (ex. « Salon ») → un **code** s'affiche, valable 10 minutes et utilisable une seule fois. Pourquoi : c'est la preuve que c'est bien toi qui ajoutes ce téléphone.
+2. **Sur le 2e téléphone** :
+   - *Android* : installe `nial-client-android-…apk`, ouvre-le, accepte les notifications et Bluetooth.
+   - *iPhone* : l'IPA n'est pas signée, signe-la d'abord avec ton outil habituel (AltStore, Sideloadly, LiveContainer…), puis ouvre l'app.
+3. Saisis `https://ton-domaine` et le code, puis **Associer cet appareil**. Le téléphone crée sa propre clé secrète (qui ne quitte jamais le téléphone) et la déclare au serveur.
+4. **Dans le Controller** : le téléphone apparaît « En attente de validation » → **Valider**. Pourquoi : même avec le bon code, rien n'est autorisé sans ton accord explicite.
+5. Sur Android, désactive l'optimisation de batterie pour *NIAL Client* (Paramètres → Applications → Batterie → Sans restriction), sinon le système peut couper la connexion.
+
+### Étape 8 — Tester une lecture
+
+Dans le Controller → onglet **Bibliothèque** → ouvre une playlist → **Envoyer** → choisis le téléphone et le mode **Flux** → le morceau doit démarrer sur le téléphone. Reviens dans **Appareils** → touche le téléphone : pause, volume, suivant, et la sortie audio (Bluetooth si connecté) s'affichent.
+Teste ensuite **Téléchargement** (mode hors ligne) : coupe le Wi-Fi du téléphone, la musique doit continuer à jouer depuis le stockage.
+
+### Si ça ne marche pas
+
+| Symptôme | Cause probable | Action |
+|---|---|---|
+| « L'adresse doit commencer par https:// » | HTTP saisi | Utiliser l'adresse HTTPS (voir §6) |
+| Le Controller n'arrive pas à se connecter | Domaine, certificat ou pare-feu | Ouvrir `https://ton-domaine/api/health` dans le navigateur du téléphone : doit afficher `{"status":"ok"}` |
+| « Code invalide ou expiré » | Plus de 10 min, ou déjà utilisé | Créer un nouveau code avec **+** |
+| Le téléphone reste « Hors ligne » | Optimisation de batterie, heure du téléphone fausse | Désactiver l'optimisation ; activer l'heure automatique |
+| La lecture ne démarre pas en mode Flux | Navidrome injoignable depuis le serveur | `/api/status` doit indiquer `"navidrome": true` |
+
+Limites de cette préversion (pas de partage d'écran, pas de changement de sortie Bluetooth à distance…) : voir [`docs/apps/INSTALLATION-APPS.md`](docs/apps/INSTALLATION-APPS.md).
+
+## Mises à jour et retour arrière
 
 Voir [`UPDATE.md`](UPDATE.md).
 

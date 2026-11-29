@@ -1,6 +1,6 @@
 # Installation — version 0.1.1 (serveur)
 
-**Composants livrés :** serveur central (`nial-control-server-0.1.1.tar.gz`) et ses scripts. **Pas d'application mobile dans cette version** : le serveur est utilisable par l'API et les outils de test, pas encore par des téléphones.
+**Composants livrés :** serveur central (`nial-control-server-0.1.1.tar.gz`) et ses scripts, Client Android, Controller Android et Client iOS (IPA non signée), avec `SHA256SUMS`. Les applications sont des préversions non testées sur appareils réels, sans partage d'écran (voir [`docs/apps/INSTALLATION-APPS.md`](../../apps/INSTALLATION-APPS.md)).
 
 **Procédure :** suivre [`INSTALLATION.md`](../../../INSTALLATION.md) (qui utilise déjà `VERSION=0.1.1`).
 
