@@ -2,8 +2,15 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiquette a publier (ex. v0.1.1) ; doit correspondre a la version de server/package.json"
+        required: true
 permissions:
   contents: read
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   server:
     runs-on: ubuntu-24.04
@@ -13,7 +20,7 @@ jobs:
         with: { node-version: '22.23.4' }
       - name: La version de l'étiquette doit correspondre à server/package.json
         run: |
-          [ "v$(node -p "require('./server/package.json').version")" = "${GITHUB_REF_NAME}" ] || { echo "Etiquette ${GITHUB_REF_NAME} != version du paquet"; exit 1; }
+          [ "v$(node -p "require('./server/package.json').version")" = "${RELEASE_TAG}" ] || { echo "Etiquette ${RELEASE_TAG} != version du paquet"; exit 1; }
       - run: (cd server && npm ci && npm run typecheck && npm run lint && npm test && npm audit --omit=dev --audit-level=high)
       - run: shellcheck -x -S warning scripts/*.sh && bash scripts/test-update-cycle.sh
       - run: scripts/package-release.sh release-out
@@ -32,7 +39,7 @@ jobs:
         working-directory: apps/android-client
         run: gradle --no-daemon --console=plain testDebugUnitTest assembleDebug
       - run: |
-          mkdir -p out && cp apps/android-client/app/build/outputs/apk/debug/app-debug.apk "out/nial-client-android-${GITHUB_REF_NAME}-clef-de-debug.apk"
+          mkdir -p out && cp apps/android-client/app/build/outputs/apk/debug/app-debug.apk "out/nial-client-android-${RELEASE_TAG}-clef-de-debug.apk"
       - uses: actions/upload-artifact@v4
         with: { name: release-android-client, path: out/*, if-no-files-found: error }
 
@@ -52,7 +59,7 @@ jobs:
           flutter test
           flutter build apk --release
       - run: |
-          mkdir -p out && cp apps/controller/build/app/outputs/flutter-apk/app-release.apk "out/nial-controller-android-${GITHUB_REF_NAME}-clef-de-debug.apk"
+          mkdir -p out && cp apps/controller/build/app/outputs/flutter-apk/app-release.apk "out/nial-controller-android-${RELEASE_TAG}-clef-de-debug.apk"
       - uses: actions/upload-artifact@v4
         with: { name: release-controller, path: out/*, if-no-files-found: error }
 
@@ -70,7 +77,7 @@ jobs:
           xcodebuild test -scheme NialClient -destination "id=$SIM" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO
           xcodebuild build -scheme NialClient -sdk iphoneos -configuration Release -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           rm -rf Payload && mkdir Payload && cp -R build/dev/Build/Products/Release-iphoneos/NialClient.app Payload/
-          mkdir -p ../../out && zip -qr "../../out/nial-client-ios-${GITHUB_REF_NAME}-non-signe.ipa" Payload
+          mkdir -p ../../out && zip -qr "../../out/nial-client-ios-${RELEASE_TAG}-non-signe.ipa" Payload
       - uses: actions/upload-artifact@v4
         with: { name: release-ios-client, path: out/*, if-no-files-found: error }
 
@@ -96,6 +103,6 @@ jobs:
       - name: Publication
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          PRE=""; case "$GITHUB_REF_NAME" in *-*|v0.*) PRE="--prerelease" ;; esac
-          NOTES="$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\["v"\\]"{f=1;next} /^## \[/{f=0} f' CHANGELOG.md)"
-          gh release create "$GITHUB_REF_NAME" dist/* $PRE --title "$GITHUB_REF_NAME" --notes "$NOTES"
+          PRE=""; case "$RELEASE_TAG" in *-*|v0.*) PRE="--prerelease" ;; esac
+          NOTES="$(awk -v v="${RELEASE_TAG#v}" '$0 ~ "^## \\["v"\\]"{f=1;next} /^## \[/{f=0} f' CHANGELOG.md)"
+          gh release create "$RELEASE_TAG" dist/* $PRE --target "$GITHUB_SHA" --title "$RELEASE_TAG" --notes "$NOTES"
