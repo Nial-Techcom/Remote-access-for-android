@@ -13,7 +13,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.ScrollView
 import android.widget.Toast
+import android.graphics.Typeface
+import android.view.ViewGroup
 
 /** Écran minimal : association par code, état de la connexion, arrêt et oubli du serveur. */
 class MainActivity : Activity() {
@@ -24,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var pairBtn: Button
     private lateinit var toggleBtn: Button
     private lateinit var forgetBtn: Button
+    private lateinit var logView: TextView
     private val main = Handler(Looper.getMainLooper())
 
     private val refresh = object : Runnable {
@@ -45,6 +49,9 @@ class MainActivity : Activity() {
         toggleBtn = Button(this).apply { setOnClickListener { if (NialService.running) NialService.stop(this@MainActivity) else NialService.start(this@MainActivity) } }
         forgetBtn = Button(this).apply { text = "Oublier ce serveur"; setOnClickListener { forget() } }
         listOf(server, code, pairBtn, toggleBtn, forgetBtn).forEach { root.addView(it) }
+        logView = TextView(this).apply { textSize = 11f; typeface = Typeface.MONOSPACE }
+        root.addView(tv("Journal (60 dernières lignes)", 13f))
+        root.addView(ScrollView(this).apply { addView(logView) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         askPermissions()
     }
@@ -66,6 +73,7 @@ class MainActivity : Activity() {
         toggleBtn.isEnabled = paired
         toggleBtn.text = if (NialService.running) "Arrêter la connexion" else "Démarrer la connexion"
         forgetBtn.isEnabled = paired
+        logView.text = NialLog.text()
     }
 
     private fun pair() {

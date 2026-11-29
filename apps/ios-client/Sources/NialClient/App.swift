@@ -23,6 +23,9 @@ struct ContentView: View {
         NavigationView {
             Form {
                 if engine.paired {
+                    Section("Journal") {
+                        ForEach(Array(engine.log.enumerated()), id: \.offset) { _, l in Text(l).font(.system(size: 11, design: .monospaced)) }
+                    }
                     Section("Connexion") {
                         Text(engine.status)
                         Button(engine.running ? "Arrêter la connexion" : "Démarrer la connexion") {

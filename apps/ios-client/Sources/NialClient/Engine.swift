@@ -11,6 +11,14 @@ final class Engine: ObservableObject {
     @Published var status = "Arrêté"
     @Published var paired = false
     @Published var running = false
+    @Published var log: [String] = []
+
+    /// Journal en mémoire (60 lignes) pour diagnostiquer sans Xcode. Jamais de jeton ni de lien.
+    func note(_ msg: String) {
+        let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
+        log.insert("\(f.string(from: Date())) \(msg)", at: 0)
+        if log.count > 60 { log.removeLast() }
+    }
 
     let store = Store()
     let links = LinkClient()
@@ -133,6 +141,7 @@ final class Engine: ObservableObject {
         guard gen == generation else { return }
         task = nil; ready = false
         links.failAll()
+        note("connexion fermée (code \(code))")
         switch code {
         case 4001: wipe(); return
         case 4401: status = "Authentification refusée (vérifiez l'heure du téléphone)"; attempt = max(attempt, 4)
@@ -158,9 +167,9 @@ final class Engine: ObservableObject {
             guard let sig = try? DeviceKey.sign(Data(Proto.authString(deviceId: id, nonce: nonce, ts: ts).utf8)) else { return }
             _ = send(["type": "auth", "deviceId": id, "ts": ts, "sig": sig.base64EncodedString()], on: t)
         case "ready", "pairing.approved":
-            ready = true; attempt = 0; status = "Connecté"
+            ready = true; attempt = 0; status = "Connecté"; note("connecté et authentifié")
             pushState(fullState())
-        case "pairing.pending": status = "En attente de validation dans le Controller"
+        case "pairing.pending": status = "En attente de validation dans le Controller"; note("en attente de validation")
         case "links.response": links.onResponse(m)
         case "command": if let c = m["command"] as? [String: Any] { handleCommand(c) }
         default: break
@@ -187,14 +196,14 @@ final class Engine: ObservableObject {
               let env = try? JSONDecoder().decode(Envelope.self, from: data),
               let key = store.serverKey,
               env.v == Proto.version,
-              env.deviceId == store.deviceId,
-              Proto.verify(env, serverKeyB64: key) else { return }
-        guard Int64(Date().timeIntervalSince1970 * 1000) <= env.exp + 5000 else { return }
-        if env.seq <= store.lastSeq { ack(env.id, "done"); return }   // rejeu ou doublon : jamais exécuté
+              env.deviceId == store.deviceId else { note("commande ignorée (illisible, version ou appareil)"); return }
+        guard Proto.verify(env, serverKeyB64: key) else { note("commande REFUSÉE : signature invalide (\(env.type))"); return }
+        guard Int64(Date().timeIntervalSince1970 * 1000) <= env.exp + 5000 else { note("commande ignorée : expirée (\(env.type)) — vérifiez l'heure du téléphone"); return }
+        if env.seq <= store.lastSeq { note("commande déjà traitée (seq \(env.seq))"); ack(env.id, "done"); return }   // rejeu ou doublon : jamais exécuté
         store.lastSeq = env.seq
         guard let p = (try? JSONSerialization.jsonObject(with: Data(env.payload.utf8))) as? [String: Any] else { ack(env.id, "error", "charge invalide"); return }
         ack(env.id, "received")
-        do { try execute(env.type, p); ack(env.id, "done") } catch { ack(env.id, "error", error.localizedDescription) }
+        do { try execute(env.type, p); note("commande \(env.type) : ok"); ack(env.id, "done") } catch { note("commande \(env.type) : ERREUR \(error.localizedDescription)"); ack(env.id, "error", error.localizedDescription) }
     }
 
     private func execute(_ type: String, _ p: [String: Any]) throws {

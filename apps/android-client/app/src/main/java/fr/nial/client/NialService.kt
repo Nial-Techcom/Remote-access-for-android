@@ -137,7 +137,7 @@ class NialService : Service() {
     }
 
     private inner class Listener : WebSocketListener() {
-        override fun onOpen(webSocket: WebSocket, response: Response) { if (webSocket === ws) status = "Authentification…" }
+        override fun onOpen(webSocket: WebSocket, response: Response) { if (webSocket === ws) { status = "Authentification…"; NialLog.add("connexion ouverte") } }
 
         override fun onMessage(webSocket: WebSocket, text: String) {
             if (webSocket !== ws) return
@@ -145,7 +145,7 @@ class NialService : Service() {
             when (m.optString("type")) {
                 "hello" -> onHello(webSocket, m)
                 "ready" -> onReady()
-                "pairing.pending" -> status = "En attente de validation dans le Controller"
+                "pairing.pending" -> { status = "En attente de validation dans le Controller"; NialLog.add("en attente de validation") }
                 "pairing.approved" -> onReady()
                 "links.response" -> links.onResponse(m)
                 "command" -> m.optJSONObject("command")?.let { handleCommand(it) }
@@ -165,7 +165,7 @@ class NialService : Service() {
     }
 
     private fun onReady() {
-        ready = true; attempt = 0; status = "Connecté"
+        ready = true; attempt = 0; status = "Connecté"; NialLog.add("connecté et authentifié")
         main.post { pushState(fullState()) }
     }
 
@@ -173,6 +173,7 @@ class NialService : Service() {
         if (webSocket !== ws) return
         ws = null; ready = false
         links.failAll()
+        NialLog.add("connexion fermée (code $code)")
         when (code) {
             4001 -> main.post { wipe() }
             4401 -> { status = "Authentification refusée (vérifiez l'heure du téléphone)"; attempt = maxOf(attempt, 4); scheduleReconnect() }
@@ -191,21 +192,23 @@ class NialService : Service() {
     // ---------- commandes ----------
 
     private fun handleCommand(raw: JSONObject) {
-        val env = try { Envelope.parse(raw) } catch (e: Exception) { return }
+        val env = try { Envelope.parse(raw) } catch (e: Exception) { NialLog.add("commande illisible, ignorée"); return }
         val key = store.serverKey ?: return
-        if (env.v != Protocol.VERSION) return
-        if (env.deviceId != store.deviceId) return
-        if (!Protocol.verifyEnvelope(env, key)) return
-        if (System.currentTimeMillis() > env.exp + 5000) return
-        if (env.seq <= store.lastSeq) { ack(env.id, "done"); return }   // rejeu ou doublon : jamais exécuté
+        if (env.v != Protocol.VERSION) { NialLog.add("commande ignorée : version ${env.v}"); return }
+        if (env.deviceId != store.deviceId) { NialLog.add("commande ignorée : autre appareil"); return }
+        if (!Protocol.verifyEnvelope(env, key)) { NialLog.add("commande REFUSÉE : signature invalide (${env.type})"); return }
+        if (System.currentTimeMillis() > env.exp + 5000) { NialLog.add("commande ignorée : expirée (${env.type}) — vérifiez l'heure du téléphone"); return }
+        if (env.seq <= store.lastSeq) { NialLog.add("commande déjà traitée (seq ${env.seq})"); ack(env.id, "done"); return }   // rejeu ou doublon : jamais exécuté
         store.lastSeq = env.seq
         val payload = try { JSONObject(env.payload) } catch (e: Exception) { ack(env.id, "error", "charge invalide"); return }
         ack(env.id, "received")
         main.post {
             try {
                 execute(env.type, payload)
+                NialLog.add("commande ${env.type} : ok")
                 ack(env.id, "done")
             } catch (e: Exception) {
+                NialLog.add("commande ${env.type} : ERREUR ${e.message}")
                 ack(env.id, "error", e.message ?: "erreur")
             }
         }
@@ -235,6 +238,7 @@ class NialService : Service() {
 
     /** Révocation : on efface les données, la clé, et on ne se reconnecte plus. */
     private fun wipe() {
+        NialLog.add("appareil révoqué : données effacées")
         stopping = true
         status = "Appareil révoqué"
         ws?.close(1000, null); ws = null
