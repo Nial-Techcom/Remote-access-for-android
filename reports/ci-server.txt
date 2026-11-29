@@ -1,7 +1,7 @@
 # ci-server — success
-commit: 3c449a8361ce1b2181fa041d01fa5ed457a94147
-run: 46303014022 (tentative 1)
-date: 2026-11-29T19:49:37Z
+commit: 2228840da5803268ebb7a26617fe4018d4f74eca
+run: 46303255026 (tentative 1)
+date: 2026-11-29T19:52:09Z
 
 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
 
@@ -28,34 +28,32 @@ found 0 vulnerabilities
 
 (node:2298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+(node:2305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 (node:2299) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2300) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/streams.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 677[2mms[22m[39m
+ [32m✓[39m test/streams.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 656[2mms[22m[39m
 (node:2335) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/devices.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1719[2mms[22m[39m
- [32m✓[39m test/auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 958[2mms[22m[39m
- [32m✓[39m test/vectors.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
-(node:2360) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ [32m✓[39m test/devices.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1603[2mms[22m[39m
+ [32m✓[39m test/auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 901[2mms[22m[39m
+ [32m✓[39m test/vectors.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+(node:2361) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/config.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
-(node:2375) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ [32m✓[39m test/config.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+(node:2376) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/db.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 54[2mms[22m[39m
- [32m✓[39m test/cli.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 243[2mms[22m[39m
- [32m✓[39m test/security.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 3330[2mms[22m[39m
+ [32m✓[39m test/db.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m test/cli.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 186[2mms[22m[39m
+ [32m✓[39m test/security.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 3101[2mms[22m[39m
    [32m✓[39m constat NC-002 : un Controller dont la session est revoquee continue de recevoir des evenements [2m(3)[22m
-     [33m[2m✓[22m[39m ne diffuse plus rien a un utilisateur supprime ou a qui l'acces a ete retire[33m 410[2mms[22m[39m
-   [32m✓[39m constat NC-003 : les liens de flux signes ne doivent pas etre ecrits dans les journaux [2m(1)[22m
-     [33m[2m✓[22m[39m masque le jeton dans l'URL journalisee[33m 323[2mms[22m[39m
+     [33m[2m✓[22m[39m ne diffuse plus rien a un utilisateur supprime ou a qui l'acces a ete retire[33m 407[2mms[22m[39m
    [32m✓[39m constat NC-004 : croissance non bornee (file de commandes, tables de sessions) [2m(2)[22m
-     [33m[2m✓[22m[39m limite le nombre de commandes en attente par appareil hors ligne[33m 372[2mms[22m[39m
+     [33m[2m✓[22m[39m limite le nombre de commandes en attente par appareil hors ligne[33m 317[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
 [2m      Tests [22m [1m[32m78 passed[39m[22m[90m (78)[39m
-[2m   Start at [22m 19:49:32
-[2m   Duration [22m 4.00s[2m (tests 78%, import 14%, transform 7%)[22m
+[2m   Start at [22m 19:52:05
+[2m   Duration [22m 3.64s[2m (tests 80%, import 13%, transform 7%)[22m
 
 found 0 vulnerabilities
