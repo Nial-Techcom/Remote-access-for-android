@@ -3,9 +3,7 @@ on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 jobs:
   server:
     runs-on: ubuntu-24.04
@@ -19,11 +17,85 @@ jobs:
       - run: (cd server && npm ci && npm run typecheck && npm run lint && npm test && npm audit --omit=dev --audit-level=high)
       - run: shellcheck -x -S warning scripts/*.sh && bash scripts/test-update-cycle.sh
       - run: scripts/package-release.sh release-out
+      - uses: actions/upload-artifact@v4
+        with: { name: release-server, path: release-out/*, if-no-files-found: error }
+
+  android-client:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Tests et APK
+        working-directory: apps/android-client
+        run: gradle --no-daemon --console=plain testDebugUnitTest assembleDebug
+      - run: |
+          mkdir -p out && cp apps/android-client/app/build/outputs/apk/debug/app-debug.apk "out/nial-client-android-${GITHUB_REF_NAME}-clef-de-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: release-android-client, path: out/*, if-no-files-found: error }
+
+  controller:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Tests et APK
+        working-directory: apps/controller
+        run: |
+          tool/prepare-platform.sh android
+          flutter pub get
+          flutter test
+          flutter build apk --release
+      - run: |
+          mkdir -p out && cp apps/controller/build/app/outputs/flutter-apk/app-release.apk "out/nial-controller-android-${GITHUB_REF_NAME}-clef-de-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: release-controller, path: out/*, if-no-files-found: error }
+
+  ios-client:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests et IPA non signée
+        working-directory: apps/ios-client
+        run: |
+          brew install xcodegen
+          cp ../../docs/protocole/vecteurs.json Tests/NialClientTests/vecteurs.json
+          xcodegen generate
+          SIM="$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")"
+          xcodebuild test -scheme NialClient -destination "id=$SIM" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO
+          xcodebuild build -scheme NialClient -sdk iphoneos -configuration Release -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          rm -rf Payload && mkdir Payload && cp -R build/dev/Build/Products/Release-iphoneos/NialClient.app Payload/
+          mkdir -p ../../out && zip -qr "../../out/nial-client-ios-${GITHUB_REF_NAME}-non-signe.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: release-ios-client, path: out/*, if-no-files-found: error }
+
+  publish:
+    needs: [server, android-client, controller, ios-client]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'release-*', path: dist, merge-multiple: true }
+      - name: Sommes de contrôle
+        working-directory: dist
+        run: |
+          rm -f SHA256SUMS
+          sha256sum -- * | grep -v ' SHA256SUMS$' > ../SHA256SUMS && mv ../SHA256SUMS SHA256SUMS
+          cat SHA256SUMS
       - uses: actions/attest-build-provenance@v2
-        with: { subject-path: 'release-out/nial-control-server-*.tar.gz' }
+        with: { subject-path: 'dist/*' }
       - name: Publication
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           PRE=""; case "$GITHUB_REF_NAME" in *-*|v0.*) PRE="--prerelease" ;; esac
           NOTES="$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\["v"\\]"{f=1;next} /^## \[/{f=0} f' CHANGELOG.md)"
-          gh release create "$GITHUB_REF_NAME" release-out/* $PRE --title "$GITHUB_REF_NAME" --notes "$NOTES"
+          gh release create "$GITHUB_REF_NAME" dist/* $PRE --title "$GITHUB_REF_NAME" --notes "$NOTES"

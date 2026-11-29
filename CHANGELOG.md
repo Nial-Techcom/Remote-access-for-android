@@ -18,6 +18,7 @@ Premiere version publiee du serveur. Elle integre les corrections de l'audit de 
 - NC-006 : fichiers crees en 0600 et dossiers en 0700 quelle que soit la configuration du service.
 - NC-007 : chemin de sauvegarde lie en parametre SQL au lieu d'etre concatene.
 ### Ajoute
+- Applications en prévision (non testées sur appareils réels, voir `docs/apps/INSTALLATION-APPS.md`) : Client Android (Kotlin, Media3), Controller Flutter, Client iOS (Swift). Compilées et testées par GitHub Actions ; publiées avec sommes SHA-256 et attestation de provenance. Partage d'écran non implémenté.
 - Refus de demarrer sur une base plus recente que le serveur (protege les retours arriere).
 - Sauvegarde chiffree (gpg, AES-256) et restauration chiffree testees.
 - ESLint avec analyse de securite, 78 tests dont 20 tests de securite, test de bout en bout

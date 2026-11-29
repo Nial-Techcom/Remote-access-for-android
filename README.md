@@ -2,9 +2,9 @@
 
 Plateforme personnelle auto-hébergée pour gérer plusieurs téléphones depuis un téléphone principal : commandes à distance, bibliothèque Navidrome, lecture en streaming ou hors ligne, sortie Bluetooth indépendante par téléphone, et, sur Android, visualisation et contrôle de l'écran avec consentement.
 
-**État du projet : v0.1.1 (préversion). Le serveur, le déploiement et l'audit du serveur sont faits ; les applications mobiles (Client Android, Controller Flutter, Client iOS) ne sont pas encore écrites.**
+**État du projet : v0.1.1 (préversion). Serveur, déploiement, audit du serveur et trois applications (Client Android, Controller Flutter, Client iOS) sont écrits et compilent sur GitHub ; ils n'ont pas encore été testés sur de vrais appareils et le partage d'écran n'existe pas encore.**
 
-- Installation : [INSTALLATION.md](INSTALLATION.md) · Mise à jour : [UPDATE.md](UPDATE.md) · Sécurité : [SECURITY.md](SECURITY.md) · Historique : [CHANGELOG.md](CHANGELOG.md)
+- Applications : [docs/apps/INSTALLATION-APPS.md](docs/apps/INSTALLATION-APPS.md) · Installation du serveur : [INSTALLATION.md](INSTALLATION.md) · Mise à jour : [UPDATE.md](UPDATE.md) · Sécurité : [SECURITY.md](SECURITY.md) · Historique : [CHANGELOG.md](CHANGELOG.md)
 - Protocole : [docs/protocole/](docs/protocole/README.md) · Audit : [docs/audit/2026-11-28-audit-v0.1.1.md](docs/audit/2026-11-28-audit-v0.1.1.md)
 - Ne pas exposer sur Internet avant la v1.0.0 (voir les limites de l'audit).
 
@@ -26,7 +26,7 @@ Plateforme personnelle auto-hébergée pour gérer plusieurs téléphones depuis
 
 ## Feuille de route
 
-Le développement avance par étapes validées une à une (v0.1.0 à v1.0.0). Étapes 1, 2, 3, 6, 7 (côté serveur), 10 (partiel) et l'audit du serveur sont faits. Restent : applications mobiles (étapes 4, 5, 8, 9), tests sur appareils réels et audit complet (v1.0.0).
+Le développement avance par étapes validées une à une (v0.1.0 à v1.0.0). Étapes 1, 2, 3, 6, 7 (côté serveur), 10 (partiel) et l'audit du serveur sont faits. Applications des étapes 4, 5, 8 écrites et compilées (non testées sur appareils). Restent : partage d'écran (étape 9), tests sur appareils réels, audit des applications et audit complet (v1.0.0).
 
 ## Principes
 
