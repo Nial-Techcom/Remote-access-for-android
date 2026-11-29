@@ -1,14 +1,14 @@
 # ios-client — success
-commit: 449922f974f95287c12fac4f5867a5d2ba7dbe55
-run: 46263471565 (tentative 1)
-date: 2026-11-29T12:48:41Z
+commit: 2228840da5803268ebb7a26617fe4018d4f74eca
+run: 46303255043 (tentative 1)
+date: 2026-11-29T19:55:19Z
 
 
-SwiftCompile normal arm64 /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/Sources/NialClient/Protocol.swift (in target 'NialClient' from project 'NialClient')
+SwiftCompile normal arm64 /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/Sources/NialClient/Keychain.swift (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     
 
-SwiftCompile normal arm64 /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/Sources/NialClient/Store.swift (in target 'NialClient' from project 'NialClient')
+SwiftCompile normal arm64 /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/Sources/NialClient/Links.swift (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     
 
@@ -78,8 +78,8 @@ Ld /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/i
 ExtractAppIntentsMetadata (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NialClient --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier fr.nial.client --output /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app --target-triple arm64-apple-ios16.0-simulator --binary-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/NialClient --dependency-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/Objects-normal/arm64/NialClient_dependency_info.dat --stringsdata-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/Objects-normal/arm64/NialClient.SwiftFileList --metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/NialClient.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/NialClient.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/Objects-normal/arm64/NialClient.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-11-29 12:43:21.729 appintentsmetadataprocessor[5865:20036] Starting appintentsmetadataprocessor export
-2026-11-29 12:43:21.738 appintentsmetadataprocessor[5865:20036] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-11-29 19:52:42.021 appintentsmetadataprocessor[2515:10630] Starting appintentsmetadataprocessor export
+2026-11-29 19:52:42.032 appintentsmetadataprocessor[2515:10630] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 CopySwiftLibs /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -89,8 +89,8 @@ Ignoring --strip-bitcode because --sign was not passed
 AppIntentsSSUTraining (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/Info.plist --temp-dir-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/ssu --bundle-id fr.nial.client --product-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app --extracted-metadata-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/Metadata.appintents --metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClient.build/NialClient.DependencyMetadataFileList --archive-ssu-assets
-2026-11-29 12:43:21.871 appintentsnltrainingprocessor[5866:20040] Parsing options for appintentsnltrainingprocessor
-2026-11-29 12:43:21.875 appintentsnltrainingprocessor[5866:20040] No AppShortcuts found - Skipping.
+2026-11-29 19:52:42.178 appintentsnltrainingprocessor[2532:10678] Parsing options for appintentsnltrainingprocessor
+2026-11-29 19:52:42.181 appintentsnltrainingprocessor[2532:10678] No AppShortcuts found - Skipping.
 
 CpResource /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/PlugIns/NialClientTests.xctest/vecteurs.json /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/Tests/NialClientTests/vecteurs.json (in target 'NialClientTests' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -135,8 +135,8 @@ Ld /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/i
 ExtractAppIntentsMetadata (in target 'NialClientTests' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NialClientTests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier fr.nial.client.tests --output /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/PlugIns/NialClientTests.xctest --target-triple arm64-apple-ios16.0-simulator --binary-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/PlugIns/NialClientTests.xctest/NialClientTests --dependency-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClientTests.build/Objects-normal/arm64/NialClientTests_dependency_info.dat --stringsdata-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClientTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClientTests.build/Objects-normal/arm64/NialClientTests.SwiftFileList --metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClientTests.build/NialClientTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClientTests.build/NialClientTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Intermediates.noindex/NialClient.build/Debug-iphonesimulator/NialClientTests.build/Objects-normal/arm64/NialClientTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-11-29 12:43:26.863 appintentsmetadataprocessor[5879:20147] Starting appintentsmetadataprocessor export
-2026-11-29 12:43:26.870 appintentsmetadataprocessor[5879:20147] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-11-29 19:52:46.418 appintentsmetadataprocessor[2711:11160] Starting appintentsmetadataprocessor export
+2026-11-29 19:52:46.420 appintentsmetadataprocessor[2711:11160] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 CopySwiftLibs /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app/PlugIns/NialClientTests.xctest (in target 'NialClientTests' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -163,35 +163,35 @@ Touch /Users/runner/work/Remote-access-for-android/Remote-access-for-android/app
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     /usr/bin/touch -c /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Build/Products/Debug-iphonesimulator/NialClient.app
 
-2026-11-29 12:47:55.402921+0000 NialClient[12500:38484] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x600000215ea0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
-2026-11-29 12:47:56.066965+0000 NialClient[12500:38484] [library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/0C95D7BB-B55C-4EE0-ACB9-8616BB736183/data/Containers/Data/Application/EEAA6BF0-51F1-4ECE-99E9-815F4856DF58/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
-Test Suite 'All tests' started at 2026-11-29 12:47:59.370.
-Test Suite 'NialClientTests.xctest' started at 2026-11-29 12:47:59.371.
-Test Suite 'ProtocolTests' started at 2026-11-29 12:47:59.371.
+2026-11-29 19:54:32.034062+0000 NialClient[3432:15055] [library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/0C95D7BB-B55C-4EE0-ACB9-8616BB736183/data/Containers/Data/Application/D1B1451E-F844-439A-8F8A-42112AE2688A/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-11-29 19:54:32.137872+0000 NialClient[3432:15055] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x60000021f1a0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Test Suite 'All tests' started at 2026-11-29 19:54:35.782.
+Test Suite 'NialClientTests.xctest' started at 2026-11-29 19:54:35.783.
+Test Suite 'ProtocolTests' started at 2026-11-29 19:54:35.783.
 Test Case '-[NialClientTests.ProtocolTests testChaineDAuthentification]' started.
-Test Case '-[NialClientTests.ProtocolTests testChaineDAuthentification]' passed (0.004 seconds).
+Test Case '-[NialClientTests.ProtocolTests testChaineDAuthentification]' passed (0.003 seconds).
 Test Case '-[NialClientTests.ProtocolTests testChaineDeSignatureIdentiqueAuServeur]' started.
 Test Case '-[NialClientTests.ProtocolTests testChaineDeSignatureIdentiqueAuServeur]' passed (0.003 seconds).
 Test Case '-[NialClientTests.ProtocolTests testFalsificationsRefusees]' started.
-Test Case '-[NialClientTests.ProtocolTests testFalsificationsRefusees]' passed (0.002 seconds).
+Test Case '-[NialClientTests.ProtocolTests testFalsificationsRefusees]' passed (0.001 seconds).
 Test Case '-[NialClientTests.ProtocolTests testHttpsObligatoire]' started.
-Test Case '-[NialClientTests.ProtocolTests testHttpsObligatoire]' passed (0.003 seconds).
+Test Case '-[NialClientTests.ProtocolTests testHttpsObligatoire]' passed (0.001 seconds).
 Test Case '-[NialClientTests.ProtocolTests testMauvaiseCleRefusee]' started.
-Test Case '-[NialClientTests.ProtocolTests testMauvaiseCleRefusee]' passed (0.005 seconds).
+Test Case '-[NialClientTests.ProtocolTests testMauvaiseCleRefusee]' passed (0.001 seconds).
 Test Case '-[NialClientTests.ProtocolTests testSignatureValideAcceptee]' started.
-Test Case '-[NialClientTests.ProtocolTests testSignatureValideAcceptee]' passed (0.011 seconds).
-Test Suite 'ProtocolTests' passed at 2026-11-29 12:47:59.515.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 0.028 (0.144) seconds
-Test Suite 'NialClientTests.xctest' passed at 2026-11-29 12:47:59.516.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 0.028 (0.145) seconds
-Test Suite 'All tests' passed at 2026-11-29 12:47:59.516.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 0.028 (0.146) seconds
-2026-11-29 12:48:08.036 xcodebuild[5422:18574] [MT] IDETestOperationsObserverDebug: 281.017 elapsed -- Testing started completed.
-2026-11-29 12:48:08.036 xcodebuild[5422:18574] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-11-29 12:48:08.036 xcodebuild[5422:18574] [MT] IDETestOperationsObserverDebug: 281.017 sec, +281.017 sec -- end
+Test Case '-[NialClientTests.ProtocolTests testSignatureValideAcceptee]' passed (0.001 seconds).
+Test Suite 'ProtocolTests' passed at 2026-11-29 19:54:35.812.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.010 (0.029) seconds
+Test Suite 'NialClientTests.xctest' passed at 2026-11-29 19:54:35.812.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.010 (0.030) seconds
+Test Suite 'All tests' passed at 2026-11-29 19:54:35.813.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.010 (0.030) seconds
+2026-11-29 19:54:40.523 xcodebuild[1540:7826] [MT] IDETestOperationsObserverDebug: 113.944 elapsed -- Testing started completed.
+2026-11-29 19:54:40.523 xcodebuild[1540:7826] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 19:54:40.523 xcodebuild[1540:7826] [MT] IDETestOperationsObserverDebug: 114.044 sec, +114.044 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Logs/Test/Test-NialClient-2026.11.29_12-42-58-+0000.xcresult
+	/Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/sim/Logs/Test/Test-NialClient-2026.11.29_19-52-16-+0000.xcresult
 
 ** TEST SUCCEEDED **
 
@@ -207,7 +207,7 @@ Build settings from command line:
 
 --- xcodebuild: WARNING: Using the first of multiple matching destinations:
 { platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
-{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:c6459da6f6b911ad554e193a4a17bcc47b76c899, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:638365cca2a8aab1cc4696bc15e141309ba092d3, name:My Mac }
 { platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
 note: Using codesigning identity override: 
 ComputePackagePrebuildTargetDependencyGraph
@@ -235,15 +235,15 @@ ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/X
 
 ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
 
-Build description signature: d9ae241eb4a2639caa17eede9b78e0f0
-Build description path: /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/XCBuildData/d9ae241eb4a2639caa17eede9b78e0f0.xcbuilddata
-ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
-    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/NialClient.xcodeproj
-    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
-
+Build description signature: 354c72b83ca545008d6fcf0d61e86f0c
+Build description path: /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/XCBuildData/354c72b83ca545008d6fcf0d61e86f0c.xcbuilddata
 CreateBuildDirectory /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/NialClient.xcodeproj
     builtin-create-build-directory /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/NialClient.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
 
 CreateBuildDirectory /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/NialClient.xcodeproj
@@ -261,13 +261,13 @@ CreateBuildDirectory /Users/runner/work/Remote-access-for-android/Remote-access-
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/NialClient.xcodeproj
     builtin-create-build-directory /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
 
-WriteAuxiliaryFile /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_const_extract_protocols.json (in target 'NialClient' from project 'NialClient')
-    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
-    write-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_const_extract_protocols.json
-
 WriteAuxiliaryFile /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftFileList (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     write-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_const_extract_protocols.json (in target 'NialClient' from project 'NialClient')
+    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
+    write-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_const_extract_protocols.json
 
 WriteAuxiliaryFile /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftConstValuesFileList (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -345,13 +345,13 @@ SwiftMergeGeneratedHeaders /Users/runner/work/Remote-access-for-android/Remote-a
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient-Swift.h -o /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/DerivedSources/NialClient-Swift.h
 
-Copy /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftdoc (in target 'NialClient' from project 'NialClient')
-    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftdoc /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.swiftdoc
-
 Copy /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftmodule (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftmodule /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftdoc (in target 'NialClient' from project 'NialClient')
+    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftdoc /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.swiftdoc
 
 Copy /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.abi.json (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -365,16 +365,16 @@ Ld /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/i
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos -F/Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos -filelist /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.swiftmodule -o /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/NialClient
 
+ExtractAppIntentsMetadata (in target 'NialClient' from project 'NialClient')
+    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NialClient --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier fr.nial.client --output /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/NialClient --dependency-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_dependency_info.dat --stringsdata-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftFileList --metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/NialClient.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/NialClient.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-29 19:55:16.091 appintentsmetadataprocessor[4659:19575] Starting appintentsmetadataprocessor export
+2026-11-29 19:55:16.096 appintentsmetadataprocessor[4659:19575] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
 CopySwiftLibs /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/NialClient --scan-folder /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/Frameworks --scan-folder /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/PlugIns --scan-folder /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/SystemExtensions --scan-folder /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
 Ignoring --strip-bitcode because --sign was not passed
-
-ExtractAppIntentsMetadata (in target 'NialClient' from project 'NialClient')
-    cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
-    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NialClient --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier fr.nial.client --output /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/NialClient --dependency-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient_dependency_info.dat --stringsdata-file /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftFileList --metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/NialClient.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/NialClient.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/Objects-normal/arm64/NialClient.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-11-29 12:48:38.843 appintentsmetadataprocessor[14082:43582] Starting appintentsmetadataprocessor export
-2026-11-29 12:48:38.847 appintentsmetadataprocessor[14082:43582] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 GenerateDSYMFile /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app.dSYM /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/NialClient (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -383,8 +383,8 @@ GenerateDSYMFile /Users/runner/work/Remote-access-for-android/Remote-access-for-
 AppIntentsSSUTraining (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
     /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/Info.plist --temp-dir-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/ssu --bundle-id fr.nial.client --product-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app --extracted-metadata-path /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app/Metadata.appintents --metadata-file-list /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Intermediates.noindex/NialClient.build/Release-iphoneos/NialClient.build/NialClient.DependencyMetadataFileList --archive-ssu-assets
-2026-11-29 12:48:38.880 appintentsnltrainingprocessor[14084:43584] Parsing options for appintentsnltrainingprocessor
-2026-11-29 12:48:38.880 appintentsnltrainingprocessor[14084:43584] No AppShortcuts found - Skipping.
+2026-11-29 19:55:16.145 appintentsnltrainingprocessor[4661:19579] Parsing options for appintentsnltrainingprocessor
+2026-11-29 19:55:16.145 appintentsnltrainingprocessor[4661:19579] No AppShortcuts found - Skipping.
 
 RegisterExecutionPolicyException /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client/build/dev/Build/Products/Release-iphoneos/NialClient.app (in target 'NialClient' from project 'NialClient')
     cd /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/ios-client
@@ -402,4 +402,4 @@ Touch /Users/runner/work/Remote-access-for-android/Remote-access-for-android/app
 note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'NialClient' from project 'NialClient')
 ** BUILD SUCCEEDED **
 
--rw-r--r--  1 runner  staff  136239 Nov 29 12:48 NialClient-unsigned.ipa
+-rw-r--r--  1 runner  staff  140946 Nov 29 19:55 NialClient-unsigned.ipa
