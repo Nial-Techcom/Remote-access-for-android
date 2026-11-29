@@ -4,6 +4,7 @@ Chaque version publiée a sa fiche d'installation. Les versions `0.x` sont des *
 
 | Version | Contenu | Statut | Fiche |
 |---|---|---|---|
+| 0.1.2 | Corrige l'installation (droits du service), ajoute `TRUSTED_PROXIES` (proxy sur une autre machine, ex. Zoraxy) et le journal de diagnostic des applications | Préversion | [v0.1.2](v0.1.2/INSTALLATION.md) |
 | 0.1.1 | Serveur central (comptes, appareils, temps réel, Navidrome, flux signés, téléchargements) + corrections de l'audit | Préversion | [v0.1.1](v0.1.1/INSTALLATION.md) |
 | 0.1.0 | Version interne, **jamais publiée** (remplacée par la 0.1.1 avant publication) | Retirée | — |
 

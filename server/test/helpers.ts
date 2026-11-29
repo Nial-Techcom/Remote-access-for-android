@@ -72,7 +72,7 @@ export async function startHarness(overrides: Partial<Config> = {}, extra: { log
   const nav = await startMockNavidrome();
   const dir = mkdtempSync(join(tmpdir(), 'nial-test-'));
   const config: Config = {
-    env: 'test', host: '127.0.0.1', port: 0, publicUrl: 'https://nial.test', dataDir: dir, logLevel: 'silent', trustProxy: false,
+    env: 'test', host: '127.0.0.1', port: 0, publicUrl: 'https://nial.test', dataDir: dir, logLevel: 'silent', trustProxy: false, trustedProxies: ['127.0.0.1/8', '::1/128'],
     navidromeUrl: nav.url, navidromeUser: NAV_USER, navidromePassword: NAV_PASS, streamBaseUrl: 'http://stream.test', relayEnabled: true,
     allowedOrigins: [], streamSecrets: [STREAM_SECRET], rateLimitMultiplier: 100, ...overrides,
   };

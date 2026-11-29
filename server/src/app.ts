@@ -17,7 +17,7 @@ import { LinkService, registerStreamGateway } from './streams.js';
 import { Hub } from './realtime.js';
 import { permissionSchema, playbackModeSchema } from './protocol.js';
 import { housekeeping, type HousekeepingResult } from './housekeeping.js';
-import { logSerializers, trustedProxies } from './http.js';
+import { logSerializers } from './http.js';
 
 declare module 'fastify' {
   interface FastifyRequest { user?: AuthUser }
@@ -44,7 +44,7 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   const app = Fastify({
     logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.range'], serializers: logSerializers, ...(opts.logStream ? { stream: opts.logStream } : {}) },
     // NC-001 : on ne fait confiance qu'au proxy local ; l'adresse client est celle ajoutee par CE proxy (la plus a droite).
-    trustProxy: config.trustProxy ? trustedProxies : false,
+    trustProxy: config.trustProxy ? config.trustedProxies : false,
     bodyLimit: 64 * 1024,
     // Les liens signes (/s/<charge>.<signature>) depassent la limite par defaut de 100 caracteres.
     routerOptions: { maxParamLength: 512 },

@@ -67,7 +67,7 @@ Dans l'interface de Navidrome → *Utilisateurs* → créez `nial-service`, **sa
 Remplacez `0.1.1` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et [`docs/releases/`](docs/releases/README.md)).
 
 ```bash
-VERSION=0.1.1
+VERSION=0.1.2
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 cd /root && mkdir -p nial-install && cd nial-install
 curl -fsSLO $BASE/nial-control-server-$VERSION.tar.gz
@@ -124,6 +124,23 @@ Vous avez deux approches ; choisissez en connaissance de cause.
 | Pour qui | Usage quotidien simple | Exigence de discrétion maximale |
 
 **Pas de nom de domaine ? Tailscale** — c'est la voie la plus simple pour tester chez soi : installez Tailscale dans le conteneur et sur les téléphones, activez *HTTPS* dans la console Tailscale (DNS → HTTPS Certificates), puis dans le conteneur `tailscale serve --bg --https=443 http://127.0.0.1:8080`. Votre adresse devient `https://<machine>.<réseau>.ts.net`, avec un vrai certificat. Mettez cette adresse dans `PUBLIC_URL` et `TRUST_PROXY=1`. Dans un conteneur LXC non privilégié, Tailscale exige le périphérique TUN : sur l'hôte Proxmox, ajoutez à `/etc/pve/lxc/<id>.conf` les lignes `lxc.cgroup2.devices.allow: c 10:200 rwm` et `lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file`, puis redémarrez le conteneur. Les téléphones doivent avoir Tailscale actif pendant l'usage (un seul VPN à la fois sur iOS).
+
+**Zoraxy (ou tout reverse proxy sur une AUTRE machine)** — c'est le cas d'un proxy déjà en place sur votre réseau :
+
+1. *Dans Zoraxy* : ajoutez une règle de proxy HTTP : nom de domaine public → cible `IP-du-conteneur:8080` (protocole HTTP vers le conteneur), avec un certificat Let's Encrypt pour ce domaine, et les WebSocket activés (par défaut). Le téléphone parle en HTTPS à Zoraxy, Zoraxy parle en HTTP au conteneur sur votre réseau local.
+2. *Dans le conteneur* (`nano /etc/nial-control/nial.env`) :
+   ```
+   PUBLIC_URL=https://nial.votre-domaine.fr
+   HOST=192.168.1.20            # l'IP LOCALE du conteneur NIAL (pas 0.0.0.0 si vous pouvez l'éviter)
+   TRUST_PROXY=1
+   TRUSTED_PROXIES=192.168.1.50 # l'IP LOCALE de la machine Zoraxy
+   ```
+   Pourquoi : par défaut le serveur n'écoute que sur lui-même (`127.0.0.1`), donc Zoraxy ne pourrait pas l'atteindre ; et il ne croit l'adresse du visiteur transmise par un proxy que si ce proxy est déclaré. Sans `TRUSTED_PROXIES`, toutes les requêtes sembleraient venir de Zoraxy : les protections contre les essais de mot de passe se bloqueraient les unes les autres.
+3. **Fermez le port 8080 à tout le monde sauf Zoraxy** (pare-feu du conteneur dans Proxmox : *Conteneur → Pare-feu → Ajouter* : Direction `in`, Action `ACCEPT`, Source = IP de Zoraxy, Protocole `tcp`, Port `8080` ; puis activez le pare-feu du conteneur avec la politique d'entrée `DROP`). Pourquoi : ce que Zoraxy transmet est cru sur parole ; si une autre machine du réseau pouvait parler directement au port 8080, elle pourrait falsifier son adresse.
+4. `systemctl restart nial-control`, puis depuis un téléphone **hors de votre Wi-Fi** : `https://nial.votre-domaine.fr/api/health` doit afficher `{"status":"ok"}`.
+5. Vérifiez l'adresse vue par le serveur : `journalctl -u nial-control -n 5 --no-pager | grep remoteAddress` doit montrer l'IP du visiteur, **pas** celle de Zoraxy. Si c'est celle de Zoraxy, `TRUSTED_PROXIES` est incorrect ou Zoraxy ne transmet pas `X-Forwarded-For`.
+
+Les plages trop larges dans `TRUSTED_PROXIES` (par exemple `0.0.0.0/0`) sont refusées au démarrage, volontairement.
 
 **Reverse proxy** — installez Caddy (`apt install caddy`), reprenez [`deploy/caddy/Caddyfile`](deploy/caddy/Caddyfile) en remplaçant le nom de domaine, puis `systemctl reload caddy`. Ouvrez 80 et 443 uniquement (pare-feu Proxmox ou box). Gardez `HOST=127.0.0.1` : le port 8080 ne doit jamais être joignable depuis l'extérieur.
 

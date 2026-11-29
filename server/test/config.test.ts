@@ -34,3 +34,17 @@ describe('configuration', () => {
     expect(loadConfig({ ...base(dir()), RATE_LIMIT_MULTIPLIER: '1000' } as NodeJS.ProcessEnv).rateLimitMultiplier).toBe(1);
   });
 });
+
+describe('TRUSTED_PROXIES (proxy inverse sur une autre machine, ex. Zoraxy)', () => {
+  it('ajoute les proxys declares au proxy local, une adresse seule devenant /32', async () => {
+    const { parseTrustedProxies } = await import('../src/http.js');
+    expect(parseTrustedProxies('')).toEqual(['127.0.0.1/8', '::1/128']);
+    expect(parseTrustedProxies('192.168.1.50, 10.0.0.0/24')).toEqual(['127.0.0.1/8', '::1/128', '192.168.1.50/32', '10.0.0.0/24']);
+  });
+  it('refuse les plages trop larges et les valeurs invalides (sinon n\'importe qui falsifie son adresse)', async () => {
+    const { parseTrustedProxies } = await import('../src/http.js');
+    for (const bad of ['0.0.0.0/0', '10.0.0.0/8', '::/0', 'zoraxy.local', '192.168.1.1/33', '1.2.3.4/x', '1.2.3.4/24/1']) {
+      expect(() => parseTrustedProxies(bad), bad).toThrow(/TRUSTED_PROXIES/);
+    }
+  });
+});

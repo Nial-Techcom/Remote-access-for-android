@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 
 ## [Non publie]
 
+## [0.1.2] - 2026-11-29
+### Corrige
+- Installation : `/opt/nial-control` et Node.js n'etaient pas lisibles par l'utilisateur de service (« Permission denied », le service bouclait en erreur). Corrige dans `install.sh` et `update.sh`, avec un controle dans le test d'installation.
+- Publication : `package-release.sh` echouait avec un dossier de sortie relatif.
+### Ajoute
+- `TRUSTED_PROXIES` : declarer un reverse proxy situe sur une autre machine (Zoraxy, Nginx Proxy Manager…). Les plages trop larges (0.0.0.0/0…) sont refusees.
+- Journal de diagnostic affiche dans les clients Android et iOS.
+
 ## [0.1.1] - 2026-11-28
 Premiere version publiee du serveur. Elle integre les corrections de l'audit de securite
 ([rapport](docs/audit/2026-11-28-audit-v0.1.1.md)). La version 0.1.0 n'a jamais ete publiee.

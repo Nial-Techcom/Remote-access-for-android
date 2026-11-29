@@ -2,6 +2,7 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, chmodSync } from 'n
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { parseTrustedProxies } from './http.js';
 
 const bool = z
   .union([z.literal('1'), z.literal('0'), z.literal('true'), z.literal('false')])
@@ -16,6 +17,7 @@ const schema = z.object({
   DATA_DIR: z.string().min(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   TRUST_PROXY: bool,
+  TRUSTED_PROXIES: z.string().default(''),
   NAVIDROME_URL: z.string().url(),
   NAVIDROME_USER: z.string().min(1),
   NAVIDROME_PASSWORD: z.string().min(1),
@@ -32,6 +34,7 @@ export interface Config {
   dataDir: string;
   logLevel: string;
   trustProxy: boolean;
+  trustedProxies: string[];
   navidromeUrl: string;
   navidromeUser: string;
   navidromePassword: string;
@@ -88,6 +91,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir: c.DATA_DIR,
     logLevel: c.LOG_LEVEL,
     trustProxy: c.TRUST_PROXY,
+    trustedProxies: parseTrustedProxies(c.TRUSTED_PROXIES),
     navidromeUrl: c.NAVIDROME_URL.replace(/\/$/, ''),
     navidromeUser: c.NAVIDROME_USER,
     navidromePassword: c.NAVIDROME_PASSWORD,
