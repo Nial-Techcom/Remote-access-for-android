@@ -1,0 +1,45 @@
+# ci-scripts — success
+commit: 05227136678ece2dfd13b91e17f3988aec781b1e
+run: 46262751117 (tentative 1)
+date: 2026-11-29T12:32:34Z
+
+== Construction des releases de test
+== Installation
+[1;33m[nial] ATTENTION :[0m Editez /tmp/tmp.vfON4UqbSr/etc/nial.env (PUBLIC_URL, NAVIDROME_URL, NAVIDROME_USER) puis creez /tmp/tmp.vfON4UqbSr/etc/navidrome.pass.
+  [32mOK[0m   version 0.1.0 installee
+  [32mOK[0m   configuration creee, droits 640
+  [32mOK[0m   dossiers sensibles en 700
+  [32mOK[0m   sans mot de passe Navidrome : le serveur refuse de demarrer avec une erreur de configuration explicite
+  [32mOK[0m   serveur 0.1.0 repond sur /api/health
+  [32mOK[0m   administrateur cree
+== Mise a jour 0.1.0 -> 0.1.1
+  [32mOK[0m   version 0.1.1 en service
+  [32mOK[0m   version precedente enregistree
+  [32mOK[0m   sauvegarde pre-mise-a-jour creee (0600)
+  [32mOK[0m   les donnees survivent a la mise a jour
+== Archive alteree
+  [32mOK[0m   archive alteree refusee (SHA-256)
+  [32mOK[0m   rien n'a change apres le refus
+== Archive aux chemins dangereux
+  [32mOK[0m   archive a chemins dangereux refusee
+== Version defectueuse : retour arriere automatique
+  [32mOK[0m   mise a jour defectueuse annulee
+  [32mOK[0m   0.1.1 de nouveau en service
+  [32mOK[0m   base restauree (marqueur de la version defectueuse absent)
+  [32mOK[0m   dossier de la version defectueuse nettoye
+== Sauvegarde et restauration
+  [32mOK[0m   sauvegarde creee avec somme de controle
+  [32mOK[0m   la sauvegarde contient base, cle de signature et secrets de flux
+  [32mOK[0m   bob existe avant restauration
+  [32mOK[0m   restauration : bob a disparu, alice est la, service up
+  [32mOK[0m   sauvegarde alteree refusee
+== Sauvegarde chiffree
+  [32mOK[0m   la sauvegarde chiffree est un fichier .gpg illisible sans la phrase de passe
+  [32mOK[0m   restauration chiffree : carol (creee apres la sauvegarde) a disparu, alice est la
+  [32mOK[0m   mauvaise phrase de passe refusee
+  [32mOK[0m   le service est toujours en marche apres l'echec de restauration
+== Retour arriere manuel
+  [32mOK[0m   retour a 0.1.0, service up
+  [32mOK[0m   donnees conservees apres retour arriere
+
+Resultat : 28 reussis, 0 echoues
