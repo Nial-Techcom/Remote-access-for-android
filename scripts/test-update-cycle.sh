@@ -53,6 +53,7 @@ echo "== Installation"
 check "version 0.1.0 installee" '[ "$(current_version)" = 0.1.0 ]'
 check "configuration creee, droits 640" '[ "$(stat -c %a "$NIAL_ETC/nial.env")" = 640 ]'
 check "dossiers sensibles en 700" '[ "$(stat -c %a "$NIAL_DATA")" = 700 ] && [ "$(stat -c %a "$NIAL_BACKUPS")" = 700 ]'
+check "le service (utilisateur nial) peut traverser /opt/nial-control et lire la release installee" '[ "$(stat -c %a "$NIAL_ROOT")" = 755 ] && [ "$(( 0$(stat -c %a "$NIAL_ROOT/current/dist/index.js") & 4 ))" = 4 ]'
 svc start x 2>/dev/null || true; sleep 3
 check "sans mot de passe Navidrome : le serveur refuse de demarrer avec une erreur de configuration explicite" '! health && grep -q "Configuration invalide" "$NIAL_BACKUPS/server.log"'
 svc stop x || true

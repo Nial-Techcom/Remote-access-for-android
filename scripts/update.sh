@@ -31,6 +31,7 @@ done
 
 need_root; need_cmd curl; need_cmd tar; need_cmd sha256sum
 mkdir -p "$NIAL_ROOT/releases" "$NIAL_BACKUPS"
+chmod 755 "$NIAL_ROOT" "$NIAL_ROOT/releases"   # l'utilisateur de service doit pouvoir les traverser
 LOGFILE="${NIAL_LOG:-/var/log/nial-control-update.log}"
 [ "$SKIP_SYSTEMD" = 1 ] && LOGFILE="$NIAL_BACKUPS/update.log"
 exec > >(tee -a "$LOGFILE") 2>&1
@@ -134,7 +135,7 @@ mkdir -p "$DEST"; tar -C "$DEST" -xzf "$WORK/$name" --no-same-owner
 [ -f "$DEST/dist/index.js" ] && [ -f "$DEST/package-lock.json" ] || { rm -rf "$DEST"; die "Archive incomplete"; }
 log "Installation des dependances (sans scripts d'installation)"
 ( cd "$DEST" && PATH="$NIAL_ROOT/node/bin:$PATH" npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error ) || { rm -rf "$DEST"; die "npm ci a echoue : mise a jour annulee"; }
-chown_nial "$DEST"
+chmod -R a+rX "$DEST"; chown_nial "$DEST"
 
 # 3. bascule + redemarrage + controle de sante, avec retour arriere automatique
 rollback_auto() {

@@ -34,6 +34,9 @@ if [ ! -x "$(node_bin)" ]; then
   mkdir -p "$NIAL_ROOT/node"; tar -C "$NIAL_ROOT/node" -xJf "$W/$T" --strip-components=1; rm -rf "$W"
 fi
 log "Node.js : $("$(node_bin)" -v)"
+# Le service tourne sous l'utilisateur « nial » : il doit pouvoir traverser /opt/nial-control et executer Node.js
+# (umask 027 les rendait illisibles : « Permission denied »). Ce sont des fichiers publics, sans secret.
+chmod 755 "$NIAL_ROOT" "$NIAL_ROOT/releases"; chmod -R a+rX "$NIAL_ROOT/node"
 
 # --- serveur ---
 UARGS=(--yes --no-start); [ -n "$VERSION" ] && UARGS+=(--version "$VERSION"); [ -n "$TARBALL" ] && UARGS+=(--tarball "$TARBALL" --sums "$SUMS")
