@@ -1,0 +1,39 @@
+name: Client iOS
+on:
+  push:
+    branches: [main]
+    paths: ['apps/ios-client/**', 'docs/protocole/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['apps/ios-client/**', 'docs/protocole/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests et IPA non signée
+        working-directory: apps/ios-client
+        run: |
+          set -o pipefail
+          {
+            xcodebuild -version
+            brew install xcodegen
+            cp ../../docs/protocole/vecteurs.json Tests/NialClientTests/vecteurs.json
+            xcodegen generate
+            SIM="$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")"
+            xcodebuild test -scheme NialClient -destination "id=$SIM" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO
+            xcodebuild build -scheme NialClient -sdk iphoneos -configuration Release -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+            rm -rf Payload && mkdir Payload && cp -R build/dev/Build/Products/Release-iphoneos/NialClient.app Payload/
+            zip -qr NialClient-unsigned.ipa Payload
+            ls -l NialClient-unsigned.ipa
+          } 2>&1 | tee "$RUNNER_TEMP/ios.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nial-client-ios-unsigned-ipa
+          path: apps/ios-client/NialClient-unsigned.ipa
+          if-no-files-found: error
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh ios-client "$RUNNER_TEMP/ios.log" "${{ job.status }}"

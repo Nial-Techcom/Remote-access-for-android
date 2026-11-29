@@ -1,0 +1,41 @@
+name: NialClient
+options:
+  bundleIdPrefix: fr.nial
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.8.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  NialClient:
+    type: application
+    platform: iOS
+    sources: [Sources/NialClient]
+    info:
+      path: Sources/NialClient/Info.plist
+      properties:
+        CFBundleDisplayName: NIAL Client
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.nial.client
+  NialClientTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/NialClientTests]
+    dependencies:
+      - target: NialClient
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.nial.client.tests
+schemes:
+  NialClient:
+    build:
+      targets:
+        NialClient: all
+    test:
+      targets: [NialClientTests]

@@ -1,0 +1,4 @@
+*.xcodeproj
+build/
+Tests/NialClientTests/vecteurs.json
+Sources/NialClient/Info.plist
