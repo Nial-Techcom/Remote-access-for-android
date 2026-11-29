@@ -123,6 +123,8 @@ Vous avez deux approches ; choisissez en connaissance de cause.
 | Complexité | Faible | Moyenne ; **un seul VPN actif à la fois sur iOS** |
 | Pour qui | Usage quotidien simple | Exigence de discrétion maximale |
 
+**Pas de nom de domaine ? Tailscale** — c'est la voie la plus simple pour tester chez soi : installez Tailscale dans le conteneur et sur les téléphones, activez *HTTPS* dans la console Tailscale (DNS → HTTPS Certificates), puis dans le conteneur `tailscale serve --bg --https=443 http://127.0.0.1:8080`. Votre adresse devient `https://<machine>.<réseau>.ts.net`, avec un vrai certificat. Mettez cette adresse dans `PUBLIC_URL` et `TRUST_PROXY=1`. Dans un conteneur LXC non privilégié, Tailscale exige le périphérique TUN : sur l'hôte Proxmox, ajoutez à `/etc/pve/lxc/<id>.conf` les lignes `lxc.cgroup2.devices.allow: c 10:200 rwm` et `lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file`, puis redémarrez le conteneur. Les téléphones doivent avoir Tailscale actif pendant l'usage (un seul VPN à la fois sur iOS).
+
 **Reverse proxy** — installez Caddy (`apt install caddy`), reprenez [`deploy/caddy/Caddyfile`](deploy/caddy/Caddyfile) en remplaçant le nom de domaine, puis `systemctl reload caddy`. Ouvrez 80 et 443 uniquement (pare-feu Proxmox ou box). Gardez `HOST=127.0.0.1` : le port 8080 ne doit jamais être joignable depuis l'extérieur.
 
 Contrôles minimaux avant d'ouvrir :
@@ -197,6 +199,8 @@ Teste ensuite **Téléchargement** (mode hors ligne) : coupe le Wi-Fi du télép
 | « Code invalide ou expiré » | Plus de 10 min, ou déjà utilisé | Créer un nouveau code avec **+** |
 | Le téléphone reste « Hors ligne » | Optimisation de batterie, heure du téléphone fausse | Désactiver l'optimisation ; activer l'heure automatique |
 | La lecture ne démarre pas en mode Flux | Navidrome injoignable depuis le serveur | `/api/status` doit indiquer `"navidrome": true` |
+
+Pour tester pas à pas sur de vrais appareils : [`docs/TEST-APPAREILS.md`](docs/TEST-APPAREILS.md).
 
 Limites de cette préversion (pas de partage d'écran, pas de changement de sortie Bluetooth à distance…) : voir [`docs/apps/INSTALLATION-APPS.md`](docs/apps/INSTALLATION-APPS.md).
 
