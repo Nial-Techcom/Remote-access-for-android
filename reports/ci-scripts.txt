@@ -1,11 +1,11 @@
 # ci-scripts — success
-commit: 68aaf8dd5684343de7558b781025dfd46d70ef4e
-run: 46307938949 (tentative 1)
-date: 2026-11-29T20:42:14Z
+commit: 3f76ca672a8171db5256ce1c117dac5f6e04020b
+run: 46307948827 (tentative 1)
+date: 2026-11-29T20:42:25Z
 
 == Construction des releases de test
 == Installation
-[1;33m[nial] ATTENTION :[0m Editez /tmp/tmp.96esxgUB4U/etc/nial.env (PUBLIC_URL, NAVIDROME_URL, NAVIDROME_USER) puis creez /tmp/tmp.96esxgUB4U/etc/navidrome.pass.
+[1;33m[nial] ATTENTION :[0m Editez /tmp/tmp.Is2X4Vxhz8/etc/nial.env (PUBLIC_URL, NAVIDROME_URL, NAVIDROME_USER) puis creez /tmp/tmp.Is2X4Vxhz8/etc/navidrome.pass.
   [32mOK[0m   version 0.1.0 installee
   [32mOK[0m   configuration creee, droits 640
   [32mOK[0m   dossiers sensibles en 700
