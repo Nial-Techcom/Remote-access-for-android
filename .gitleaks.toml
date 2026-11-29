@@ -17,3 +17,11 @@ regexes = [
 [[allowlists]]
 description = "Vecteurs de test du protocole : cles de TEST publiees volontairement (fichier unique, marque comme tel)"
 paths = ['''docs/protocole/vecteurs\.json''']
+
+[[allowlists]]
+description = "Liste de mots de passe courants REFUSES par le serveur (server/src/auth.ts) : ce sont des valeurs interdites, pas des secrets"
+regexTarget = "match"
+regexes = [
+  '''password1234', 'azertyuiop12''',
+  '''passw0rd1234', 'welcome12345''',
+]
