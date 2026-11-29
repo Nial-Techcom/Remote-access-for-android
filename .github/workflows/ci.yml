@@ -6,31 +6,47 @@ permissions: { contents: read }
 jobs:
   server:
     runs-on: ubuntu-24.04
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22.23.4', cache: npm, cache-dependency-path: server/package-lock.json }
-      - run: npm ci --ignore-scripts=false
+      - name: Tests du serveur
         working-directory: server
-      - run: npm run typecheck && npm run lint && npm test
-        working-directory: server
-      - name: Audit des dépendances (production, échec dès « high »)
-        run: npm audit --omit=dev --audit-level=high
-        working-directory: server
+        run: |
+          set -o pipefail
+          { npm ci --ignore-scripts=false && npm run typecheck && npm run lint && npm test && npm audit --omit=dev --audit-level=high; } 2>&1 | tee "$RUNNER_TEMP/server.log"
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh ci-server "$RUNNER_TEMP/server.log" "${{ job.status }}"
   scripts:
     runs-on: ubuntu-24.04
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22.23.4' }
-      - run: shellcheck -x -S warning scripts/*.sh
-      - run: bash scripts/test-update-cycle.sh
+      - name: shellcheck et cycle de mise à jour
+        run: |
+          set -o pipefail
+          { shellcheck -x -S warning scripts/*.sh && bash scripts/test-update-cycle.sh; } 2>&1 | tee "$RUNNER_TEMP/scripts.log"
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh ci-scripts "$RUNNER_TEMP/scripts.log" "${{ job.status }}"
   secrets:
     runs-on: ubuntu-24.04
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Détection de secrets (gitleaks)
         run: |
-          curl -fsSL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
-          tar -xzf gl.tgz gitleaks && ./gitleaks detect --source . --redact --exit-code 1
+          set -o pipefail
+          {
+            curl -fsSL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+            tar -xzf gl.tgz gitleaks && rm gl.tgz
+            ./gitleaks detect --source . --redact --exit-code 1 --verbose
+          } 2>&1 | tee "$RUNNER_TEMP/secrets.log"
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh ci-secrets "$RUNNER_TEMP/secrets.log" "${{ job.status }}"
