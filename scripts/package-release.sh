@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/release-out}"
 VERSION="$(node -p "require('$ROOT/server/package.json').version")"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "Version invalide : $VERSION" >&2; exit 1; }
-mkdir -p "$OUT"; STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"; STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
 ( cd "$ROOT/server" && npm ci --no-audit --no-fund --loglevel=error && npm run build --silent )
 mkdir -p "$STAGE"
 cp -r "$ROOT/server/dist" "$STAGE/dist"
