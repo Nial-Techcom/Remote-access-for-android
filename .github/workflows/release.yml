@@ -105,4 +105,9 @@ jobs:
         run: |
           PRE=""; case "$RELEASE_TAG" in *-*|v0.*) PRE="--prerelease" ;; esac
           NOTES="$(awk -v v="${RELEASE_TAG#v}" '$0 ~ "^## \\["v"\\]"{f=1;next} /^## \[/{f=0} f' CHANGELOG.md)"
-          gh release create "$RELEASE_TAG" dist/* $PRE --target "$GITHUB_SHA" --title "$RELEASE_TAG" --notes "$NOTES"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # La release existe deja (creee a la main) : on y depose les fichiers sans toucher a ses notes.
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/* $PRE --target "$GITHUB_SHA" --title "$RELEASE_TAG" --notes "$NOTES"
+          fi
