@@ -39,7 +39,7 @@ jobs:
         working-directory: apps/android-client
         run: gradle --no-daemon --console=plain testDebugUnitTest assembleDebug
       - run: |
-          mkdir -p out && cp apps/android-client/app/build/outputs/apk/debug/app-debug.apk "out/nial-client-android-${RELEASE_TAG}-clef-de-debug.apk"
+          mkdir -p out && cp apps/android-client/app/build/outputs/apk/debug/app-debug.apk "out/NIAL-Client-Android-${RELEASE_TAG}.apk"
       - uses: actions/upload-artifact@v4
         with: { name: release-android-client, path: out/*, if-no-files-found: error }
 
@@ -59,7 +59,7 @@ jobs:
           flutter test
           flutter build apk --release
       - run: |
-          mkdir -p out && cp apps/controller/build/app/outputs/flutter-apk/app-release.apk "out/nial-controller-android-${RELEASE_TAG}-clef-de-debug.apk"
+          mkdir -p out && cp apps/controller/build/app/outputs/flutter-apk/app-release.apk "out/NIAL-Controller-Android-${RELEASE_TAG}.apk"
       - uses: actions/upload-artifact@v4
         with: { name: release-controller, path: out/*, if-no-files-found: error }
 
@@ -77,7 +77,7 @@ jobs:
           xcodebuild test -scheme NialClient -destination "id=$SIM" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO
           xcodebuild build -scheme NialClient -sdk iphoneos -configuration Release -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           rm -rf Payload && mkdir Payload && cp -R build/dev/Build/Products/Release-iphoneos/NialClient.app Payload/
-          mkdir -p ../../out && zip -qr "../../out/nial-client-ios-${RELEASE_TAG}-non-signe.ipa" Payload
+          mkdir -p ../../out && zip -qr "../../out/NIAL-Client-iOS-${RELEASE_TAG}.ipa" Payload
       - uses: actions/upload-artifact@v4
         with: { name: release-ios-client, path: out/*, if-no-files-found: error }
 

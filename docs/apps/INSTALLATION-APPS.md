@@ -4,16 +4,16 @@ Les applications sont compilées par GitHub Actions et jointes à chaque release
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify nial-client-android-vX.Y.Z-clef-de-debug.apk --repo Nial-Techcom/Remote-access-for-android
+gh attestation verify NIAL-Client-Android-vX.Y.Z.apk --repo Nial-Techcom/Remote-access-for-android
 ```
 
 ## Ce qui est livré
 
 | Fichier | Rôle | Signature |
 |---|---|---|
-| `nial-client-android-*.apk` | Client des téléphones Android distants | Clé de **debug** (voir ci-dessous) |
-| `nial-controller-android-*.apk` | Controller (téléphone principal Android) | Clé de **debug** |
-| `nial-client-ios-*-non-signe.ipa` | Client iPhone | **Non signé** : à signer par vous |
+| `NIAL-Client-Android-*.apk` | **Client** : les téléphones Android à piloter | Clé de **debug** (voir ci-dessous) |
+| `NIAL-Controller-Android-*.apk` | **Controller** : ton téléphone principal Android | Clé de **debug** |
+| `NIAL-Client-iOS-*.ipa` | **Client** : les iPhone à piloter | **Non signé** : à signer par vous |
 
 La clé de debug est la clé standard des outils de développement : elle permet d'installer l'application mais **n'atteste pas l'identité de l'éditeur**. Pour une diffusion publique, signez avec votre propre clé (`apksigner`) ; une signature de production sera ajoutée avant la v1.0.0.
 

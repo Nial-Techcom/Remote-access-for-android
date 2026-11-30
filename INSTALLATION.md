@@ -183,8 +183,8 @@ Sur un ordinateur (ou dans Termux) :
 VERSION=0.1.3
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 curl -fsSLO $BASE/SHA256SUMS
-curl -fsSLO $BASE/nial-controller-android-v$VERSION-clef-de-debug.apk
-curl -fsSLO $BASE/nial-client-android-v$VERSION-clef-de-debug.apk
+curl -fsSLO $BASE/NIAL-Controller-Android-v$VERSION.apk
+curl -fsSLO $BASE/NIAL-Client-Android-v$VERSION.apk
 sha256sum -c --ignore-missing SHA256SUMS     # chaque ligne doit finir par : OK
 ```
 
@@ -200,7 +200,7 @@ Pourquoi vérifier : l'application aura accès à ton serveur. La somme prouve q
 
 1. **Dans le Controller** : bouton **+** → donne un nom au téléphone (ex. « Salon ») → un **code** s'affiche, valable 10 minutes et utilisable une seule fois. Pourquoi : c'est la preuve que c'est bien toi qui ajoutes ce téléphone.
 2. **Sur le 2e téléphone** :
-   - *Android* : installe `nial-client-android-…apk`, ouvre-le, accepte les notifications et Bluetooth.
+   - *Android* : installe `NIAL-Client-Android-v….apk`, ouvre-le, accepte les notifications et Bluetooth.
    - *iPhone* : l'IPA n'est pas signée, signe-la d'abord avec ton outil habituel (AltStore, Sideloadly, LiveContainer…), puis ouvre l'app.
 3. Saisis `https://ton-domaine` et le code, puis **Associer cet appareil**. Le téléphone crée sa propre clé secrète (qui ne quitte jamais le téléphone) et la déclare au serveur.
 4. **Dans le Controller** : le téléphone apparaît « En attente de validation » → **Valider**. Pourquoi : même avec le bon code, rien n'est autorisé sans ton accord explicite.
