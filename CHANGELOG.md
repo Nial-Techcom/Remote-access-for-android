@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 
 ## [Non publie]
 
+## [0.1.3] - 2026-11-30
+### Ajoute
+- Page web d'administration minimale sur `/` : état de l'API (en ligne / injoignable), connexion administrateur, état du serveur (version, Navidrome), création de codes d'association, liste des appareils avec validation et révocation. Aucune ressource externe, politique CSP stricte, jetons gardés en mémoire seulement.
+
 ## [0.1.2] - 2026-11-29
 ### Corrige
 - Installation : `/opt/nial-control` et Node.js n'etaient pas lisibles par l'utilisateur de service (« Permission denied », le service bouclait en erreur). Corrige dans `install.sh` et `update.sh`, avec un controle dans le test d'installation.

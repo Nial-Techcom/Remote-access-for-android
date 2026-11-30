@@ -67,7 +67,7 @@ Dans l'interface de Navidrome → *Utilisateurs* → créez `nial-service`, **sa
 Remplacez `0.1.1` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et [`docs/releases/`](docs/releases/README.md)).
 
 ```bash
-VERSION=0.1.2
+VERSION=0.1.3
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 cd /root && mkdir -p nial-install && cd nial-install
 curl -fsSLO $BASE/nial-control-server-$VERSION.tar.gz
@@ -167,6 +167,10 @@ sudo /opt/nial-control/current/scripts/restore.sh /var/backups/nial-control/nial
 
 **Copiez les sauvegardes hors du conteneur** (autre machine, stockage Proxmox Backup Server…). **Sauvegardez aussi le conteneur lui-même** via la sauvegarde Proxmox habituelle. La clé `server-signing.key` est vitale : si elle est perdue, tous les téléphones doivent être ré-associés.
 
+## Vérifier que le serveur fonctionne (page web)
+
+Ouvrez `https://ton-domaine/` dans un navigateur : la pastille en haut doit afficher **« API : en ligne ✓ »**. Connectez-vous avec votre compte administrateur pour voir la version, l'état de Navidrome, créer un code d'association et gérer les appareils. Cette page est volontairement simple : le pilotage de la musique se fait dans l'application Controller.
+
 ## Applications (Controller et Client)
 
 Les APK/IPA sont dans la release GitHub, à côté de `SHA256SUMS`. Comptez 5 minutes par téléphone.
@@ -176,7 +180,7 @@ Les APK/IPA sont dans la release GitHub, à côté de `SHA256SUMS`. Comptez 5 mi
 Sur un ordinateur (ou dans Termux) :
 
 ```bash
-VERSION=0.1.2
+VERSION=0.1.3
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 curl -fsSLO $BASE/SHA256SUMS
 curl -fsSLO $BASE/nial-controller-android-v$VERSION-clef-de-debug.apk

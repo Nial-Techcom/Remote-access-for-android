@@ -18,6 +18,7 @@ import { Hub } from './realtime.js';
 import { permissionSchema, playbackModeSchema } from './protocol.js';
 import { housekeeping, type HousekeepingResult } from './housekeeping.js';
 import { logSerializers } from './http.js';
+import { UI_CSP, UI_CSS, UI_HTML, UI_JS } from './ui.js';
 
 declare module 'fastify' {
   interface FastifyRequest { user?: AuthUser }
@@ -93,6 +94,15 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     req.log.error({ err }, 'erreur interne');
     return reply.code(500).send({ error: 'Erreur interne' });
   });
+  // ---- page web d'administration minimale (voir ui.ts) ----
+  const page = (type: string, body: string, csp: boolean) => async (_req: FastifyRequest, reply: FastifyReply) => {
+    if (csp) reply.header('content-security-policy', UI_CSP);
+    return reply.header('cache-control', 'no-store').type(type).send(body);
+  };
+  app.get('/', page('text/html; charset=utf-8', UI_HTML, true));
+  app.get('/ui/app.js', page('text/javascript; charset=utf-8', UI_JS, false));
+  app.get('/ui/app.css', page('text/css; charset=utf-8', UI_CSS, false));
+
   app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: 'Introuvable' }));
 
   // ---- gardes ----
