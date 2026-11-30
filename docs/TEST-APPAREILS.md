@@ -80,4 +80,4 @@ Non testable ici, et **non implémenté** : changer la sortie depuis le Controll
 
 ## Ce qui n'existe pas encore (ne pas tester)
 
-Partage et contrôle d'écran, changement de sortie Bluetooth à distance, Controller iPhone, gestion des utilisateurs dans l'interface.
+Partage et contrôle d'écran, changement de sortie Bluetooth à distance, gestion des utilisateurs dans l'interface.

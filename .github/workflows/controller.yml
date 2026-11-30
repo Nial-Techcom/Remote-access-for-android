@@ -36,3 +36,33 @@ jobs:
       - name: Rapport
         if: always() && github.event_name == 'push'
         run: bash scripts/ci-report.sh controller-android "$RUNNER_TEMP/controller.log" "${{ job.status }}"
+
+  ios:
+    runs-on: macos-15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Tests et IPA non signée
+        working-directory: apps/controller
+        run: |
+          set -o pipefail
+          {
+            flutter --version
+            tool/prepare-platform.sh ios
+            flutter pub get
+            flutter test
+            flutter build ios --release --no-codesign
+            rm -rf Payload && mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+            zip -qr NIAL-Controller-iOS-unsigned.ipa Payload
+            ls -l NIAL-Controller-iOS-unsigned.ipa
+          } 2>&1 | tee "$RUNNER_TEMP/controller-ios.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nial-controller-ios-unsigned-ipa
+          path: apps/controller/NIAL-Controller-iOS-unsigned.ipa
+          if-no-files-found: error
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh controller-ios "$RUNNER_TEMP/controller-ios.log" "${{ job.status }}"

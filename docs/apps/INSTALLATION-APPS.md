@@ -13,6 +13,7 @@ gh attestation verify NIAL-Client-Android-vX.Y.Z.apk --repo Nial-Techcom/Remote-
 |---|---|---|
 | `NIAL-Client-Android-*.apk` | **Client** : les téléphones Android à piloter | Clé de **debug** (voir ci-dessous) |
 | `NIAL-Controller-Android-*.apk` | **Controller** : ton téléphone principal Android | Clé de **debug** |
+| `NIAL-Controller-iOS-*.ipa` | **Controller** : ton iPhone principal | **Non signé** : à signer par vous |
 | `NIAL-Client-iOS-*.ipa` | **Client** : les iPhone à piloter | **Non signé** : à signer par vous |
 
 La clé de debug est la clé standard des outils de développement : elle permet d'installer l'application mais **n'atteste pas l'identité de l'éditeur**. Pour une diffusion publique, signez avec votre propre clé (`apksigner`) ; une signature de production sera ajoutée avant la v1.0.0.

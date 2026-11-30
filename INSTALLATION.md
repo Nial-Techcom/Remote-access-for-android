@@ -185,6 +185,7 @@ BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download
 curl -fsSLO $BASE/SHA256SUMS
 curl -fsSLO $BASE/NIAL-Controller-Android-v$VERSION.apk
 curl -fsSLO $BASE/NIAL-Client-Android-v$VERSION.apk
+# (iPhone : NIAL-Controller-iOS-v$VERSION.ipa ou NIAL-Client-iOS-v$VERSION.ipa, à signer ensuite)
 sha256sum -c --ignore-missing SHA256SUMS     # chaque ligne doit finir par : OK
 ```
 
@@ -194,7 +195,7 @@ Pourquoi vérifier : l'application aura accès à ton serveur. La somme prouve q
 
 **Android :** transfère l'APK sur le téléphone, ouvre-le, autorise « Installer des applis inconnues » pour l'application qui l'ouvre, installe, puis **retire l'autorisation**. Ouvre *NIAL Controller*, saisis `https://ton-domaine`, ton identifiant admin (créé à l'étape 5) et ton mot de passe. L'icône nuage en haut à droite passe au vert : tu es connecté en temps réel.
 
-**iPhone :** il n'existe pas encore de Controller iPhone dans cette version ; utilise un téléphone Android comme Controller.
+**iPhone :** installe `NIAL-Controller-iOS-v….ipa` (non signée : à signer avec ton outil habituel, AltStore, Sideloadly, LiveContainer…), puis même connexion que sur Android. N'importe quel téléphone, Android ou iPhone, peut donc être le Controller, et n'importe quel téléphone, Android ou iPhone, peut être piloté (Client).
 
 ### Étape 7 — Client (chaque téléphone à piloter)
 

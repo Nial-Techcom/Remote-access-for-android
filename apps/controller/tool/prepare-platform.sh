@@ -11,6 +11,9 @@ flutter create --platforms="$platforms" --org fr.nial --project-name nial_contro
 rm -rf lib test pubspec.yaml analysis_options.yaml
 cp -r "$keep"/lib "$keep"/test "$keep"/pubspec.yaml "$keep"/analysis_options.yaml .
 rm -f test/widget_test.dart
+if [ -d ios ] && [ -x /usr/libexec/PlistBuddy ]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName NIAL Controller" ios/Runner/Info.plist
+fi
 if [ -d android ]; then
   m=android/app/src/main/AndroidManifest.xml
   sed -i '0,/<application/s##<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$m"

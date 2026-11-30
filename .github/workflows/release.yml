@@ -63,6 +63,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: release-controller, path: out/*, if-no-files-found: error }
 
+  controller-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Tests et IPA non signée
+        working-directory: apps/controller
+        run: |
+          tool/prepare-platform.sh ios
+          flutter pub get
+          flutter test
+          flutter build ios --release --no-codesign
+          rm -rf Payload && mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          mkdir -p ../../out && zip -qr "../../out/NIAL-Controller-iOS-${RELEASE_TAG}.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: release-controller-ios, path: out/*, if-no-files-found: error }
+
   ios-client:
     runs-on: macos-15
     steps:
@@ -82,7 +100,7 @@ jobs:
         with: { name: release-ios-client, path: out/*, if-no-files-found: error }
 
   publish:
-    needs: [server, android-client, controller, ios-client]
+    needs: [server, android-client, controller, controller-ios, ios-client]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
