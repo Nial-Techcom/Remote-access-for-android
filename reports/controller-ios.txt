@@ -1,7 +1,7 @@
 # controller-ios — success
-commit: 304fe44913a49690b3be5dfd19d4fb86805a6da4
-run: 46718898092 (tentative 1)
-date: 2026-12-01T18:51:45Z
+commit: 3397d1559970c8207d631420bc17e4bfd6e555ef
+run: 46728108744 (tentative 1)
+date: 2026-12-01T19:38:31Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 10 months ago) • 2025-01-31 16:07:18 -0500
@@ -166,8 +166,8 @@ Try `flutter pub outdated` for more information.
 🎉 4 tests passed.
 Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
 Building fr.nial.nialController for device (ios-release)...
-Running pod install...                                           2,672ms
+Running pod install...                                           1,967ms
 Running Xcode build...                                          
-Xcode build done.                                           113.4s
+Xcode build done.                                           82.2s
 ✓ Built build/ios/iphoneos/Runner.app (55.7MB)
--rw-r--r--  1 runner  staff  23395410 Dec  1 18:51 NIAL-Controller-iOS-unsigned.ipa
+-rw-r--r--  1 runner  staff  23395410 Dec  1 19:38 NIAL-Controller-iOS-unsigned.ipa
