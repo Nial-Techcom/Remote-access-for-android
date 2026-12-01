@@ -13,6 +13,8 @@ gh attestation verify NIAL-Client-Android-vX.Y.Z.apk --repo Nial-Techcom/Remote-
 |---|---|---|
 | `NIAL-Client-Android-*.apk` | **Client** : les téléphones Android à piloter | Clé de **debug** (voir ci-dessous) |
 | `NIAL-Controller-Android-*.apk` | **Controller** : ton téléphone principal Android | Clé de **debug** |
+| `NIAL-Controller-Windows-*.exe` | **Controller** : PC Windows | Installateur non signé (SmartScreen : « Informations complémentaires » → « Exécuter quand même ») |
+| `NIAL-Controller-Linux-*.deb` | **Controller** : PC Debian/Ubuntu | `sudo apt install ./NIAL-Controller-Linux-v….deb` puis lancer `nial-controller` |
 | `NIAL-Controller-iOS-*.ipa` | **Controller** : ton iPhone principal | **Non signé** : à signer par vous |
 | `NIAL-Client-iOS-*.ipa` | **Client** : les iPhone à piloter | **Non signé** : à signer par vous |
 

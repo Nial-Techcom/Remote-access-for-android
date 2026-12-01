@@ -66,3 +66,42 @@ jobs:
       - name: Rapport
         if: always() && github.event_name == 'push'
         run: bash scripts/ci-report.sh controller-ios "$RUNNER_TEMP/controller-ios.log" "${{ job.status }}"
+
+  linux:
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Build Linux + .deb
+        working-directory: apps/controller
+        run: |
+          set -o pipefail
+          {
+            sudo apt-get update
+            sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
+            tool/prepare-platform.sh linux
+            flutter pub get
+            flutter test
+            flutter build linux --release
+            tool/package-deb.sh v0.0.0-ci "$RUNNER_TEMP/NIAL-Controller-Linux.deb"
+          } 2>&1 | tee "$RUNNER_TEMP/controller-linux.log"
+      - name: Rapport
+        if: always() && github.event_name == 'push'
+        run: bash scripts/ci-report.sh controller-linux "$RUNNER_TEMP/controller-linux.log" "${{ job.status }}"
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Build Windows
+        shell: bash
+        working-directory: apps/controller
+        run: |
+          tool/prepare-platform.sh windows
+          flutter pub get
+          flutter test
+          flutter build windows --release

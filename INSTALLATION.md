@@ -195,6 +195,10 @@ Pourquoi vérifier : l'application aura accès à ton serveur. La somme prouve q
 
 **Android :** transfère l'APK sur le téléphone, ouvre-le, autorise « Installer des applis inconnues » pour l'application qui l'ouvre, installe, puis **retire l'autorisation**. Ouvre *NIAL Controller*, saisis `https://ton-domaine`, ton identifiant admin (créé à l'étape 5) et ton mot de passe. L'icône nuage en haut à droite passe au vert : tu es connecté en temps réel.
 
+**PC Windows :** lance `NIAL-Controller-Windows-v….exe` (Windows peut afficher un avertissement SmartScreen car l'installateur n'est pas signé : clique « Informations complémentaires » puis « Exécuter quand même »).
+
+**PC Debian/Ubuntu :** `apt install ./NIAL-Controller-Linux-v….deb` (dans le CT sans sudo : `apt install ...` en root), puis `nial-controller`.
+
 **iPhone :** installe `NIAL-Controller-iOS-v….ipa` (non signée : à signer avec ton outil habituel, AltStore, Sideloadly, LiveContainer…), puis même connexion que sur Android. N'importe quel téléphone, Android ou iPhone, peut donc être le Controller, et n'importe quel téléphone, Android ou iPhone, peut être piloté (Client).
 
 ### Étape 7 — Client (chaque téléphone à piloter)

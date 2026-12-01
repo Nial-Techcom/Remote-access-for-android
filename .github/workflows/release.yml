@@ -81,6 +81,47 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: release-controller-ios, path: out/*, if-no-files-found: error }
 
+  controller-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Tests et paquet .deb
+        working-directory: apps/controller
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev
+          tool/prepare-platform.sh linux
+          flutter pub get
+          flutter test
+          flutter build linux --release
+          tool/package-deb.sh "${RELEASE_TAG}" "../../out/NIAL-Controller-Linux-${RELEASE_TAG}.deb"
+      - uses: actions/upload-artifact@v4
+        with: { name: release-controller-linux, path: out/*, if-no-files-found: error }
+
+  controller-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.27.4', channel: stable, cache: true }
+      - name: Tests et installateur .exe
+        shell: bash
+        working-directory: apps/controller
+        run: |
+          tool/prepare-platform.sh windows
+          flutter pub get
+          flutter test
+          flutter build windows --release
+          V="${RELEASE_TAG#v}"
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          [ -f "$ISCC" ] || { choco install innosetup -y --no-progress; }
+          "$ISCC" "/DAppVersion=$V" "/DOutName=NIAL-Controller-Windows-${RELEASE_TAG}" tool/windows-installer.iss
+          mkdir -p ../../out && cp dist-win/*.exe ../../out/
+      - uses: actions/upload-artifact@v4
+        with: { name: release-controller-windows, path: out/*, if-no-files-found: error }
+
   ios-client:
     runs-on: macos-15
     steps:
@@ -100,7 +141,7 @@ jobs:
         with: { name: release-ios-client, path: out/*, if-no-files-found: error }
 
   publish:
-    needs: [server, android-client, controller, controller-ios, ios-client]
+    needs: [server, android-client, controller, controller-ios, controller-linux, controller-windows, ios-client]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
