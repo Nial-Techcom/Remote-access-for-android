@@ -1,6 +1,6 @@
 # controller-windows — success
-commit: 304fe44913a49690b3be5dfd19d4fb86805a6da4
-run: 46718898092 (tentative 1)
-date: 2026-12-01T18:50:50Z
+commit: 3397d1559970c8207d631420bc17e4bfd6e555ef
+run: 46728108744 (tentative 1)
+date: 2026-12-01T19:38:30Z
 
 (pas de journal)
