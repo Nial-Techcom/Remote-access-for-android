@@ -108,6 +108,11 @@ jobs:
           {
             flutter test
             flutter build windows --release
+            ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+            [ -f "$ISCC" ] || choco install innosetup -y --no-progress
+            export MSYS2_ARG_CONV_EXCL='*'
+            "$ISCC" "/DAppVersion=0.0.0" "/DOutName=NIAL-Controller-Windows-ci" 'tool\windows-installer.iss'
+            ls -l dist-win
           } 2>&1 | tee "$RUNNER_TEMP/controller-windows.log"
       - name: Rapport
         if: always() && github.event_name == 'push'

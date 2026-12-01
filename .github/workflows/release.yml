@@ -117,7 +117,9 @@ jobs:
           V="${RELEASE_TAG#v}"
           ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -f "$ISCC" ] || { choco install innosetup -y --no-progress; }
-          "$ISCC" "/DAppVersion=$V" "/DOutName=NIAL-Controller-Windows-${RELEASE_TAG}" tool/windows-installer.iss
+          export MSYS2_ARG_CONV_EXCL='*'   # Git Bash ne doit pas transformer /DNom=... en chemin
+          "$ISCC" "/DAppVersion=$V" "/DOutName=NIAL-Controller-Windows-${RELEASE_TAG}" 'tool\windows-installer.iss'
+          ls -l dist-win
           mkdir -p ../../out && cp dist-win/*.exe ../../out/
       - uses: actions/upload-artifact@v4
         with: { name: release-controller-windows, path: out/*, if-no-files-found: error }

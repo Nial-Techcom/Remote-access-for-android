@@ -6,6 +6,7 @@ ver="${1:?version}"; out="$(realpath -m "${2:?sortie}")"
 ver="${ver#v}"
 b=build/linux/x64/release/bundle
 [ -x "$b/nial_controller" ] || { echo "bundle introuvable : $b" >&2; exit 1; }
+mkdir -p "$(dirname "$out")"
 root="$(mktemp -d)"
 install -d "$root/opt/nial-controller" "$root/usr/bin" "$root/usr/share/applications" "$root/DEBIAN"
 cp -r "$b"/. "$root/opt/nial-controller/"
