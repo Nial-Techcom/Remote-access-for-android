@@ -1,8 +1,52 @@
 # controller-linux — success
-commit: 304fe44913a49690b3be5dfd19d4fb86805a6da4
-run: 46718898092 (tentative 1)
-date: 2026-12-01T18:49:21Z
+commit: 3397d1559970c8207d631420bc17e4bfd6e555ef
+run: 46728108744 (tentative 1)
+date: 2026-12-01T19:37:37Z
 
+Unpacking libegl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+Selecting previously unselected package libepoxy-dev:amd64.
+Preparing to unpack .../074-libepoxy-dev_1.5.10-1build1_amd64.deb ...
+Unpacking libepoxy-dev:amd64 (1.5.10-1build1) ...
+Selecting previously unselected package libfribidi-dev:amd64.
+Preparing to unpack .../075-libfribidi-dev_1.0.13-3build1_amd64.deb ...
+Unpacking libfribidi-dev:amd64 (1.0.13-3build1) ...
+Selecting previously unselected package libgpg-error-dev.
+Preparing to unpack .../076-libgpg-error-dev_1.47-3build2.1_amd64.deb ...
+Unpacking libgpg-error-dev (1.47-3build2.1) ...
+Selecting previously unselected package libgcrypt20-dev.
+Preparing to unpack .../077-libgcrypt20-dev_1.10.3-2ubuntu0.2_amd64.deb ...
+Unpacking libgcrypt20-dev (1.10.3-2ubuntu0.2) ...
+Selecting previously unselected package libgdk-pixbuf2.0-bin.
+Preparing to unpack .../078-libgdk-pixbuf2.0-bin_2.42.10+dfsg-3ubuntu3.3_amd64.deb ...
+Unpacking libgdk-pixbuf2.0-bin (2.42.10+dfsg-3ubuntu3.3) ...
+Selecting previously unselected package libjpeg-turbo8-dev:amd64.
+Preparing to unpack .../079-libjpeg-turbo8-dev_2.1.5-2ubuntu2_amd64.deb ...
+Unpacking libjpeg-turbo8-dev:amd64 (2.1.5-2ubuntu2) ...
+Selecting previously unselected package libjpeg8-dev:amd64.
+Preparing to unpack .../080-libjpeg8-dev_8c-2ubuntu11_amd64.deb ...
+Unpacking libjpeg8-dev:amd64 (8c-2ubuntu11) ...
+Selecting previously unselected package libjpeg-dev:amd64.
+Preparing to unpack .../081-libjpeg-dev_8c-2ubuntu11_amd64.deb ...
+Unpacking libjpeg-dev:amd64 (8c-2ubuntu11) ...
+Selecting previously unselected package libjbig-dev:amd64.
+Preparing to unpack .../082-libjbig-dev_2.1-6.1ubuntu2_amd64.deb ...
+Unpacking libjbig-dev:amd64 (2.1-6.1ubuntu2) ...
+Selecting previously unselected package liblzma-dev:amd64.
+Preparing to unpack .../083-liblzma-dev_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb ...
+Unpacking liblzma-dev:amd64 (5.6.1+really5.4.5-1ubuntu0.4) ...
+Selecting previously unselected package libwebpdecoder3:amd64.
+Preparing to unpack .../084-libwebpdecoder3_1.3.2-0.4build3_amd64.deb ...
+Unpacking libwebpdecoder3:amd64 (1.3.2-0.4build3) ...
+Selecting previously unselected package libsharpyuv-dev:amd64.
+Preparing to unpack .../085-libsharpyuv-dev_1.3.2-0.4build3_amd64.deb ...
+Unpacking libsharpyuv-dev:amd64 (1.3.2-0.4build3) ...
+Selecting previously unselected package libwebp-dev:amd64.
+Preparing to unpack .../086-libwebp-dev_1.3.2-0.4build3_amd64.deb ...
+Unpacking libwebp-dev:amd64 (1.3.2-0.4build3) ...
+Preparing to unpack .../087-libtiff6_4.5.1+git230720-4ubuntu2.6_amd64.deb ...
+Unpacking libtiff6:amd64 (4.5.1+git230720-4ubuntu2.6) over (4.5.1+git230720-4ubuntu2.5) ...
+Selecting previously unselected package libtiffxx6:amd64.
+Preparing to unpack .../088-libtiffxx6_4.5.1+git230720-4ubuntu2.6_amd64.deb ...
 Unpacking libtiffxx6:amd64 (4.5.1+git230720-4ubuntu2.6) ...
 Selecting previously unselected package liblerc-dev:amd64.
 Preparing to unpack .../089-liblerc-dev_4.0.0+ds-4ubuntu2_amd64.deb ...
@@ -251,20 +295,20 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 Recreating project ....
   README.md (created)
   test/widget_test.dart (created)
-  nial_controller.iml (created)
-  .gitignore (created)
+  linux/flutter/CMakeLists.txt (created)
   linux/.gitignore (created)
   linux/CMakeLists.txt (created)
-  linux/flutter/CMakeLists.txt (created)
-  linux/runner/CMakeLists.txt (created)
   linux/runner/main.cc (created)
-  linux/runner/my_application.cc (created)
+  linux/runner/CMakeLists.txt (created)
   linux/runner/my_application.h (created)
+  linux/runner/my_application.cc (created)
+  nial_controller.iml (created)
   .idea/workspace.xml (created)
-  .idea/runConfigurations/main_dart.xml (created)
-  .idea/modules.xml (created)
   .idea/libraries/KotlinJavaRuntime.xml (created)
   .idea/libraries/Dart_SDK.xml (created)
+  .idea/modules.xml (created)
+  .idea/runConfigurations/main_dart.xml (created)
+  .gitignore (created)
 Wrote 16 files.
 
 All done!
@@ -336,50 +380,6 @@ Downloading packages...
 Changed 52 dependencies!
 39 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-Resolving dependencies...
-Downloading packages...
-  async 2.11.0 (2.13.1 available)
-  boolean_selector 2.1.1 (2.1.2 available)
-  characters 1.3.0 (1.4.1 available)
-  clock 1.1.1 (1.1.3 available)
-  collection 1.19.0 (1.19.1 available)
-  fake_async 1.3.1 (1.3.3 available)
-  ffi 2.1.3 (2.2.0 available)
-  flutter_lints 5.0.0 (6.0.0 available)
-  flutter_secure_storage 9.2.4 (11.2.0 available)
-  flutter_secure_storage_linux 1.2.3 (3.0.3 available)
-  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
-  flutter_secure_storage_platform_interface 1.1.2 (2.1.1 available)
-  flutter_secure_storage_web 1.2.1 (2.1.1 available)
-  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
-  js 0.6.7 (0.7.2 available)
-  leak_tracker 10.0.7 (11.0.2 available)
-  leak_tracker_flutter_testing 3.0.8 (3.0.10 available)
-  leak_tracker_testing 3.0.1 (3.0.2 available)
-  lints 5.1.1 (6.1.0 available)
-  matcher 0.12.16+1 (0.12.20 available)
-  material_color_utilities 0.11.1 (0.13.1 available)
-  meta 1.15.0 (1.19.0 available)
-  path 1.9.0 (1.9.1 available)
-  path_provider 2.1.5 (2.1.6 available)
-  path_provider_android 2.2.17 (2.3.1 available)
-  path_provider_foundation 2.4.1 (2.6.0 available)
-  path_provider_linux 2.2.1 (2.2.2 available)
-  path_provider_platform_interface 2.1.2 (2.1.3 available)
-  platform 3.1.6 (3.2.0 available)
-  source_span 1.10.0 (1.10.2 available)
-  stack_trace 1.12.0 (1.12.2 available)
-  stream_channel 2.1.2 (2.1.4 available)
-  string_scanner 1.3.0 (1.4.1 available)
-  term_glyph 1.2.1 (1.2.2 available)
-  test_api 0.7.3 (0.7.15 available)
-  vector_math 2.1.4 (2.4.4 available)
-  vm_service 14.3.0 (15.4.0 available)
-  web 1.1.1 (1.1.2 available)
-  win32 5.10.1 (6.4.0 available)
-Got dependencies!
-39 packages have newer versions incompatible with dependency constraints.
-Try `flutter pub outdated` for more information.
 
 ✅ http:// accepté seulement pour une adresse locale
 ✅ détection des Clients pas à jour
@@ -392,7 +392,7 @@ Building Linux application...
 ✓ Built build/linux/x64/release/bundle/nial_controller
 dpkg-deb: building package 'nial-controller' in '/home/runner/work/_temp/NIAL-Controller-Linux.deb'.
  new Debian package, version 2.0.
- size 7794210 bytes: control archive=348 bytes.
+ size 7794192 bytes: control archive=349 bytes.
      341 bytes,     9 lines      control
  Package: nial-controller
  Version: 0.0.0-ci
