@@ -1,7 +1,7 @@
 # android-client — success
-commit: 2228840da5803268ebb7a26617fe4018d4f74eca
-run: 46303255044 (tentative 1)
-date: 2026-11-29T19:52:43Z
+commit: 13400c017697e388412af4201b7a9e93cf5d8553
+run: 46717643461 (tentative 1)
+date: 2026-12-01T18:42:01Z
 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -19,10 +19,10 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebug
-> Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
@@ -50,8 +50,8 @@ e: The daemon has terminated unexpectedly on startup attempt #1 with error code:
 w: Class androidx.media3.common.util.UnstableApi is not an opt-in requirement marker
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:bundleDebugClassesToCompileJar
 > Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
 > Task :app:processDebugJavaRes
 
 > Task :app:compileDebugUnitTestKotlin
@@ -67,7 +67,7 @@ w: Class androidx.media3.common.util.UnstableApi is not an opt-in requirement ma
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1795981933439.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796150495245.json
 
-BUILD SUCCESSFUL in 32s
+BUILD SUCCESSFUL in 26s
 39 actionable tasks: 39 executed
