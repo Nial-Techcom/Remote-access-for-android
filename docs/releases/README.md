@@ -16,3 +16,4 @@ Procédure générale : [`INSTALLATION.md`](../../INSTALLATION.md) · Mise à jo
 - `MAJEUR.MINEUR.CORRECTIF` ([SemVer](https://semver.org/lang/fr/)). `CORRECTIF` : corrections sans changement de comportement ; `MINEUR` : fonctionnalités compatibles ; `MAJEUR` : changement incompatible.
 - Suffixe `-rcN` : version candidate, publiée comme préversion GitHub, jamais proposée par `update.sh` sans `--allow-prerelease`.
 - Chaque release GitHub contient `nial-control-server-X.Y.Z.tar.gz`, `SHA256SUMS` et, quand les applications existent pour cette version, les APK/IPA avec leurs sommes.
+| 0.1.4 | `ALLOW_LAN_HTTP` (http sur réseau local), avertissement des Clients pas à jour, Controller iPhone/Windows/Linux |

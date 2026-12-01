@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 
 ## [Non publie]
 
+## [0.1.4] - 2026-12-01
+### Ajoute
+- `ALLOW_LAN_HTTP=1` : accepte un `PUBLIC_URL` en `http://` en production, seulement pour une adresse locale (192.168.x.x, 10.x, 172.16-31.x, .local). Les apps Client et Controller acceptent aussi `http://` pour ces adresses uniquement.
+- `GET /api/client-versions` et avertissement du Controller au lancement quand un Client n'est pas à jour.
+- Controller pour iPhone (IPA non signée), Windows (installateur .exe) et Debian/Ubuntu (.deb).
+### Securite
+- Mise à jour de `cross-spawn` (avis critique GHSA-ghv9-86vm-4v8m).
+
 ## [0.1.3] - 2026-11-30
 ### Ajoute
 - Page web d'administration minimale sur `/` : état de l'API (en ligne / injoignable), connexion administrateur, état du serveur (version, Navidrome), création de codes d'association, liste des appareils avec validation et révocation. Aucune ressource externe, politique CSP stricte, jetons gardés en mémoire seulement.
