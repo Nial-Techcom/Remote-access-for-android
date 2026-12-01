@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!-- HTTPS obligatoire : aucun trafic en clair, aucune autorité utilisateur de confiance. -->
-    <base-config cleartextTrafficPermitted="false">
+    <!-- Le http:// n'est accepté que pour une adresse du réseau local : cette règle est vérifiée dans Api.normalizeServerUrl
+         (Android ne sait pas limiter le clair à des plages d'adresses IP). -->
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

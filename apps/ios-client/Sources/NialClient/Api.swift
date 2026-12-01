@@ -16,8 +16,18 @@ enum Api {
     static func normalize(_ raw: String) throws -> String {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         while s.hasSuffix("/") { s.removeLast() }
-        guard s.hasPrefix("https://"), s.count > 10 else { throw ApiError(message: "L'adresse doit commencer par https://") }
+        let ok = s.hasPrefix("https://") || (s.hasPrefix("http://") && isLocalHost(String(s.dropFirst(7))))
+        guard ok, s.count > 8 else { throw ApiError(message: "L'adresse doit commencer par https:// (http:// n'est accepté que pour une adresse locale : 192.168.x.x, 10.x, 172.16-31.x, .local)") }
         return s
+    }
+
+    /// Vrai pour localhost, *.local, *.lan, 10/8, 127/8, 172.16/12, 192.168/16 (port et chemin ignorés).
+    static func isLocalHost(_ rest: String) -> Bool {
+        let h = rest.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)[0].split(separator: ":")[0].lowercased()
+        if h == "localhost" || h.hasSuffix(".local") || h.hasSuffix(".lan") { return true }
+        let p = h.split(separator: ".").compactMap { Int($0) }
+        guard p.count == 4, h.split(separator: ".").count == 4, p.allSatisfy({ (0...255).contains($0) }) else { return false }
+        return p[0] == 10 || p[0] == 127 || (p[0] == 172 && (16...31).contains(p[1])) || (p[0] == 192 && p[1] == 168)
     }
 
     /// Association : code à usage unique + clé publique de l'appareil.

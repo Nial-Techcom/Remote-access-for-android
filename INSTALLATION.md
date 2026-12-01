@@ -195,6 +195,8 @@ Pourquoi vérifier : l'application aura accès à ton serveur. La somme prouve q
 
 **Android :** transfère l'APK sur le téléphone, ouvre-le, autorise « Installer des applis inconnues » pour l'application qui l'ouvre, installe, puis **retire l'autorisation**. Ouvre *NIAL Controller*, saisis `https://ton-domaine`, ton identifiant admin (créé à l'étape 5) et ton mot de passe. L'icône nuage en haut à droite passe au vert : tu es connecté en temps réel.
 
+**Utiliser l'adresse locale en http (sans HTTPS) :** dans `/etc/nial-control/nial.env` mets `PUBLIC_URL=http://192.168.1.129:8080` et `ALLOW_LAN_HTTP=1`, puis `systemctl restart nial-control`. Dans les apps, saisis la même adresse `http://…`. Seules les adresses locales (192.168.x.x, 10.x, 172.16-31.x, `.local`) sont acceptées en http ; tout le reste exige https. Attention : sur ce lien, mots de passe et jetons ne sont pas chiffrés.
+
 **PC Windows :** lance `NIAL-Controller-Windows-v….exe` (Windows peut afficher un avertissement SmartScreen car l'installateur n'est pas signé : clique « Informations complémentaires » puis « Exécuter quand même »).
 
 **PC Debian/Ubuntu :** `apt install ./NIAL-Controller-Linux-v….deb` (dans le CT sans sudo : `apt install ...` en root), puis `nial-controller`.

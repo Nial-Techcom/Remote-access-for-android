@@ -114,7 +114,7 @@ final class Engine: ObservableObject {
 
     private func connect() {
         guard !stopping, let base = store.serverURL,
-              let url = URL(string: base.replacingOccurrences(of: "https://", with: "wss://") + "/ws/device") else { return }
+              let url = URL(string: base.replacingOccurrences(of: "https://", with: "wss://").replacingOccurrences(of: "http://", with: "ws://") + "/ws/device") else { return }
         generation += 1
         let gen = generation
         let t = wsSession.webSocketTask(with: url)

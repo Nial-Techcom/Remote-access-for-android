@@ -50,8 +50,13 @@ class Realtime extends ChangeNotifier {
   }
 
   /// Recharge la liste par REST (appareils en attente de validation, nouvelles associations).
+  Map<String, String> latest = {};
+
   Future<void> refresh() async {
     try {
+      if (latest.isEmpty) {
+        try { latest = await api.latestClientVersions(); } catch (_) { /* serveur plus ancien : pas de contrôle de version */ }
+      }
       final l = await api.devices();
       final ids = l.map((d) => d['id'] as String).toSet();
       devices.removeWhere((k, _) => !ids.contains(k));
@@ -68,7 +73,7 @@ class Realtime extends ChangeNotifier {
     if (_stopped) return;
     try {
       final token = await api.freshToken();
-      final base = api.baseUrl!.replaceFirst('https://', 'wss://');
+      final base = api.baseUrl!.replaceFirst('https://', 'wss://').replaceFirst('http://', 'ws://');
       final ch = WebSocketChannel.connect(Uri.parse('$base/ws/controller'));
       await ch.ready;
       _ch = ch;
@@ -152,4 +157,31 @@ class Realtime extends ChangeNotifier {
     stop();
     super.dispose();
   }
+}
+
+/// Compare deux versions « 1.2.3 » : négatif si a < b.
+int compareVersions(String a, String b) {
+  final x = a.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  final y = b.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  for (var i = 0; i < 3; i++) {
+    final d = (i < x.length ? x[i] : 0) - (i < y.length ? y[i] : 0);
+    if (d != 0) return d;
+  }
+  return 0;
+}
+
+/// Appareils validés dont la version d'app connue est plus ancienne que la dernière publiée pour leur système.
+List<Map<String, String>> outdatedDevices(Iterable<Map<String, dynamic>> devices, Map<String, String> latest) {
+  final out = <Map<String, String>>[];
+  for (final d in devices) {
+    if (d['status'] == 'pending' || d['status'] == 'revoked') continue;
+    final os = (d['os'] as String? ?? '').toLowerCase();
+    final key = os.startsWith('android') ? 'android' : os.startsWith('ios') ? 'ios' : null;
+    final have = (d['state'] as Map?)?['appVersion'];
+    if (key == null || have is! String || latest[key] == null) continue;
+    if (compareVersions(have, latest[key]!) < 0) {
+      out.add({'name': '${d['name']}', 'have': have, 'latest': latest[key]!});
+    }
+  }
+  return out;
 }

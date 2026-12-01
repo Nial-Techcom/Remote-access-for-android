@@ -19,9 +19,22 @@ object Api {
     /** Normalise l'adresse du serveur : HTTPS obligatoire, sans chemin final. */
     fun normalizeServerUrl(raw: String): String {
         val s = raw.trim().trimEnd('/')
-        require(s.startsWith("https://")) { "L'adresse doit commencer par https://" }
-        require(s.length > 10) { "Adresse invalide" }
+        require(s.startsWith("https://") || (s.startsWith("http://") && isLocalHost(s.removePrefix("http://")))) {
+            "L'adresse doit commencer par https:// (http:// n'est accepté que pour une adresse locale : 192.168.x.x, 10.x, 172.16-31.x, .local)"
+        }
+        require(s.length > 8) { "Adresse invalide" }
         return s
+    }
+
+    /** Vrai pour localhost, *.local, *.lan, 10/8, 127/8, 172.16/12, 192.168/16 (le port et le chemin sont ignorés). */
+    fun isLocalHost(hostAndRest: String): Boolean {
+        val h = hostAndRest.substringBefore('/').substringBefore(':').lowercase()
+        if (h == "localhost" || h.endsWith(".local") || h.endsWith(".lan")) return true
+        val p = h.split('.')
+        if (p.size != 4) return false
+        val n = p.map { it.toIntOrNull() ?: return false }
+        if (n.any { it !in 0..255 }) return false
+        return n[0] == 10 || n[0] == 127 || (n[0] == 172 && n[1] in 16..31) || (n[0] == 192 && n[1] == 168)
     }
 
     class Registered(val deviceId: String, val serverKey: String)

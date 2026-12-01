@@ -14,6 +14,7 @@ const schema = z.object({
   HOST: z.string().default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
   PUBLIC_URL: z.string().url(),
+  ALLOW_LAN_HTTP: z.enum(['0', '1']).default('0'),
   DATA_DIR: z.string().min(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   TRUST_PROXY: bool,
@@ -69,6 +70,16 @@ export function loadStreamSecrets(env: NodeJS.ProcessEnv, dataDir: string): stri
   return readFileSync(path, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);
 }
 
+/** Adresse du reseau local : localhost, .local/.lan, 10/8, 172.16/12, 192.168/16, 127/8. */
+export function isPrivateHost(host: string): boolean {
+  const h = host.toLowerCase();
+  if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.lan')) return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const withSecrets = { ...env, NAVIDROME_PASSWORD: readSecretEnv(env, 'NAVIDROME_PASSWORD') };
   const parsed = schema.safeParse(withSecrets);
@@ -78,7 +89,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const c = parsed.data;
   if (c.NODE_ENV === 'production' && !c.PUBLIC_URL.startsWith('https://')) {
-    throw new Error('Configuration invalide : PUBLIC_URL doit etre en https en production');
+    // Exception explicite : reseau local uniquement (ALLOW_LAN_HTTP=1 et adresse privee)
+    const host = new URL(c.PUBLIC_URL).hostname;
+    if (!(c.ALLOW_LAN_HTTP === '1' && isPrivateHost(host))) {
+      throw new Error('Configuration invalide : PUBLIC_URL doit etre en https en production (http autorise seulement avec ALLOW_LAN_HTTP=1 et une adresse locale)');
+    }
   }
   if (!c.RELAY_ENABLED && !c.STREAM_BASE_URL) {
     throw new Error('Configuration invalide : definir STREAM_BASE_URL (passerelle de flux separee) ou RELAY_ENABLED=1 (relais par le serveur central)');

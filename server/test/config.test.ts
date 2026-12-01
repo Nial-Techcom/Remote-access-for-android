@@ -35,6 +35,16 @@ describe('configuration', () => {
   });
 });
 
+describe('http sur reseau local (ALLOW_LAN_HTTP)', () => {
+  it('refuse http en production par defaut, accepte une IP locale avec ALLOW_LAN_HTTP=1, refuse une IP publique', () => {
+    const e = { ...base(dir()), NODE_ENV: 'production' };
+    expect(() => loadConfig({ ...e, PUBLIC_URL: 'http://192.168.1.129:8080' })).toThrow(/https/);
+    expect(loadConfig({ ...e, PUBLIC_URL: 'http://192.168.1.129:8080', ALLOW_LAN_HTTP: '1' }).publicUrl).toBe('http://192.168.1.129:8080');
+    expect(() => loadConfig({ ...e, PUBLIC_URL: 'http://8.8.8.8', ALLOW_LAN_HTTP: '1' })).toThrow(/https/);
+    expect(() => loadConfig({ ...e, PUBLIC_URL: 'http://172.32.0.1', ALLOW_LAN_HTTP: '1' })).toThrow(/https/);
+  });
+});
+
 describe('TRUSTED_PROXIES (proxy inverse sur une autre machine, ex. Zoraxy)', () => {
   it('ajoute les proxys declares au proxy local, une adresse seule devenant /32', async () => {
     const { parseTrustedProxies } = await import('../src/http.js');

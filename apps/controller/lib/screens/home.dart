@@ -19,16 +19,36 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int tab = 0;
   Timer? _poll;
+  bool _warned = false;
 
   @override
   void initState() {
     super.initState();
     widget.rt.refresh();
+    widget.rt.addListener(_checkVersions);
     _poll = Timer.periodic(const Duration(seconds: 15), (_) => widget.rt.refresh());
+  }
+
+  /// Au lancement : prévient une fois si des Clients ne sont pas à jour (leur version n'est connue que s'ils se sont connectés).
+  void _checkVersions() {
+    if (_warned || !mounted) return;
+    final old = outdatedDevices(widget.rt.list, widget.rt.latest);
+    if (old.isEmpty) return;
+    _warned = true;
+    showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Clients pas à jour'),
+        content: Text(old.map((o) => '• ${o['name']} : ${o['have']} → ${o['latest']}').join('\n') +
+            '\n\nInstallez la dernière version de NIAL Client sur ces appareils.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+      ),
+    );
   }
 
   @override
   void dispose() {
+    widget.rt.removeListener(_checkVersions);
     _poll?.cancel();
     super.dispose();
   }
@@ -109,11 +129,21 @@ class _Devices extends StatelessWidget {
       builder: (context, _) {
         final list = rt.list;
         if (list.isEmpty) return Center(child: Text(rt.connected ? "Aucun appareil. Utilisez + pour en ajouter un." : 'Connexion au serveur…'));
+        final old = outdatedDevices(list, rt.latest);
         return RefreshIndicator(
           onRefresh: rt.refresh,
           child: ListView.builder(
-            itemCount: list.length,
-            itemBuilder: (c, i) => DeviceTile(api: api, rt: rt, device: list[i]),
+            itemCount: list.length + (old.isEmpty ? 0 : 1),
+            itemBuilder: (c, i) {
+              if (old.isNotEmpty && i == 0) {
+                return MaterialBanner(
+                  content: Text('${old.length} client(s) pas à jour : ${old.map((o) => o['name']).join(', ')}'),
+                  leading: const Icon(Icons.system_update),
+                  actions: const [SizedBox.shrink()],
+                );
+              }
+              return DeviceTile(api: api, rt: rt, device: list[old.isEmpty ? i : i - 1]);
+            },
           ),
         );
       },

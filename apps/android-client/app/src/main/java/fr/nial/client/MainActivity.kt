@@ -43,7 +43,7 @@ class MainActivity : Activity() {
         root.addView(tv("NIAL Client", 24f))
         info = tv("")
         root.addView(info)
-        server = EditText(this).apply { hint = "https://nial.exemple.fr"; inputType = InputType.TYPE_TEXT_VARIATION_URI; setSingleLine() }
+        server = EditText(this).apply { hint = "https://nial.exemple.fr ou http://192.168.1.129:8080"; inputType = InputType.TYPE_TEXT_VARIATION_URI; setSingleLine() }
         code = EditText(this).apply { hint = "Code d'association"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS; setSingleLine() }
         pairBtn = Button(this).apply { text = "Associer cet appareil"; setOnClickListener { pair() } }
         toggleBtn = Button(this).apply { setOnClickListener { if (NialService.running) NialService.stop(this@MainActivity) else NialService.start(this@MainActivity) } }

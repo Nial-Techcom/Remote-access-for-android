@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('NIAL CONTROL', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 24),
-                TextField(controller: server, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Adresse du serveur', hintText: 'https://nial.exemple.fr')),
+                TextField(controller: server, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Adresse du serveur', hintText: 'https://nial.exemple.fr ou http://192.168.1.129:8080')),
                 TextField(controller: user, autofillHints: const [AutofillHints.username], decoration: const InputDecoration(labelText: 'Identifiant')),
                 TextField(controller: pass, obscureText: true, autofillHints: const [AutofillHints.password], decoration: const InputDecoration(labelText: 'Mot de passe'), onSubmitted: (_) => _login()),
                 const SizedBox(height: 16),

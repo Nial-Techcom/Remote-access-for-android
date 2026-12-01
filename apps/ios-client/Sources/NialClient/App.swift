@@ -39,7 +39,7 @@ struct ContentView: View {
                     }
                 } else {
                     Section("Association") {
-                        TextField("https://nial.exemple.fr", text: $server)
+                        TextField("https://nial.exemple.fr ou http://192.168.1.129:8080", text: $server)
                             .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                         TextField("Code d'association", text: $code)
                             .textInputAutocapitalization(.characters).autocorrectionDisabled()

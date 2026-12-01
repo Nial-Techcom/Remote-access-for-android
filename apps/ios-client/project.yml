@@ -19,6 +19,9 @@ targets:
         CFBundleDisplayName: NIAL Client
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
+        NSLocalNetworkUsageDescription: "NIAL Client se connecte à votre serveur sur le réseau local."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

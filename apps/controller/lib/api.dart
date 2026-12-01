@@ -16,10 +16,23 @@ class ApiException implements Exception {
 /// Normalise l'adresse du serveur : HTTPS obligatoire, sans « / » final.
 String normalizeServerUrl(String raw) {
   final s = raw.trim().replaceAll(RegExp(r'/+$'), '');
-  if (!s.startsWith('https://') || s.length < 10) {
-    throw ApiException(0, "L'adresse doit commencer par https://");
+  final ok = s.startsWith('https://') || (s.startsWith('http://') && isLocalHost(s.substring(7)));
+  if (!ok || s.length < 9) {
+    throw ApiException(0, "L'adresse doit commencer par https:// (http:// n'est accepté que pour une adresse locale : 192.168.x.x, 10.x, 172.16-31.x, .local)");
   }
   return s;
+}
+
+/// Vrai pour localhost, *.local, *.lan, 10/8, 127/8, 172.16/12, 192.168/16 (port et chemin ignorés).
+bool isLocalHost(String rest) {
+  final h = rest.split('/').first.split(':').first.toLowerCase();
+  if (h == 'localhost' || h.endsWith('.local') || h.endsWith('.lan')) return true;
+  final parts = h.split('.');
+  if (parts.length != 4) return false;
+  final n = parts.map(int.tryParse).toList();
+  if (n.any((x) => x == null || x < 0 || x > 255)) return false;
+  final a = n[0]!, b = n[1]!;
+  return a == 10 || a == 127 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168);
 }
 
 /// Client REST : jeton d'accès court en mémoire, jeton de rafraîchissement dans le stockage sécurisé
@@ -154,6 +167,12 @@ class Api extends ChangeNotifier {
   }
 
   // ---- appareils ----
+  /// Dernières versions des Clients publiées (ex. {android: 0.4.0, ios: 0.8.0}).
+  Future<Map<String, String>> latestClientVersions() async {
+    final r = await get('/api/client-versions') as Map;
+    return Map<String, String>.from((r['latest'] as Map).map((k, v) => MapEntry(k as String, v as String)));
+  }
+
   Future<List<Map<String, dynamic>>> devices() async {
     final r = await get('/api/devices') as Map;
     return (r['devices'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();

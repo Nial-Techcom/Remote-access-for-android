@@ -24,6 +24,7 @@ declare module 'fastify' {
   interface FastifyRequest { user?: AuthUser }
 }
 
+import { LATEST_CLIENT } from './clientVersions.js';
 export const VERSION: string = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 export interface AppContext {
@@ -161,6 +162,7 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     audit.log({ actorType: 'user', actorId: me(req).id, action: 'auth.logout', ip: req.ip });
     return reply.code(204).send();
   });
+  app.get('/api/client-versions', { preHandler: requireAuth }, async () => ({ latest: LATEST_CLIENT }));
   app.get('/api/auth/me', { preHandler: requireAuth }, async (req) => ({ id: me(req).id, username: me(req).username, role: me(req).role }));
   app.get('/api/auth/sessions', { preHandler: requireAuth }, async (req) => ({ sessions: auth.listSessions(me(req).id), current: me(req).sessionId }));
   app.delete('/api/auth/sessions/:id', { preHandler: requireAuth }, async (req, reply) => {
