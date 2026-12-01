@@ -1,7 +1,7 @@
 # controller-ios — success
-commit: 472c7b2e7a1ac6f31425baf9e25e2dd87f3e520a
-run: 46716078557 (tentative 1)
-date: 2026-12-01T18:35:45Z
+commit: 13400c017697e388412af4201b7a9e93cf5d8553
+run: 46717643358 (tentative 1)
+date: 2026-12-01T18:44:38Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 10 months ago) • 2025-01-31 16:07:18 -0500
@@ -158,14 +158,16 @@ Changed 52 dependencies!
 39 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 
+✅ http:// accepté seulement pour une adresse locale
+✅ détection des Clients pas à jour
 ✅ l'adresse du serveur doit être en HTTPS
 ✅ les événements temps réel mettent à jour l'état des appareils
 
-🎉 2 tests passed.
+🎉 4 tests passed.
 Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
 Building fr.nial.nialController for device (ios-release)...
-Running pod install...                                           1,273ms
+Running pod install...                                           2,025ms
 Running Xcode build...                                          
-Xcode build done.                                           74.9s
+Xcode build done.                                           104.8s
 ✓ Built build/ios/iphoneos/Runner.app (55.7MB)
--rw-r--r--  1 runner  staff  23388038 Dec  1 18:35 NIAL-Controller-iOS-unsigned.ipa
+-rw-r--r--  1 runner  staff  23395409 Dec  1 18:44 NIAL-Controller-iOS-unsigned.ipa
