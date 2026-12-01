@@ -1,7 +1,7 @@
 # controller-android — success
-commit: 472c7b2e7a1ac6f31425baf9e25e2dd87f3e520a
-run: 46716078557 (tentative 1)
-date: 2026-12-01T18:37:07Z
+commit: 13400c017697e388412af4201b7a9e93cf5d8553
+run: 46717643358 (tentative 1)
+date: 2026-12-01T18:44:31Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 10 months ago) • 2025-01-31 16:07:18 -0500
@@ -139,10 +139,12 @@ Changed 52 dependencies!
 39 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 
+✅ http:// accepté seulement pour une adresse locale
+✅ détection des Clients pas à jour
 ✅ l'adresse du serveur doit être en HTTPS
 ✅ les événements temps réel mettent à jour l'état des appareils
 
-🎉 2 tests passed.
+🎉 4 tests passed.
 
 Running Gradle task 'assembleRelease'...                        
 Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
@@ -152,7 +154,7 @@ Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
 Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 3888 bytes (99.8% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 3992 bytes (99.8% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Caught exception: Already watching path: /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/android
-Running Gradle task 'assembleRelease'...                          206.5s
+Running Gradle task 'assembleRelease'...                          168.1s
 ✓ Built build/app/outputs/flutter-apk/app-release.apk (48.3MB)
