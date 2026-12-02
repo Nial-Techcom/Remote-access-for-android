@@ -64,6 +64,22 @@ Dans l'interface de Navidrome → *Utilisateurs* → créez `nial-service`, **sa
 
 ## 4. Installer le serveur
 
+### Méthode rapide : l'assistant (recommandé)
+
+Dans le conteneur, en root (sans `sudo`) :
+
+```bash
+curl -fsSLo nial-setup.sh https://raw.githubusercontent.com/Nial-Techcom/Remote-access-for-android/main/scripts/setup.sh
+less nial-setup.sh      # lisez-le : il s'exécute en root (q pour quitter)
+bash nial-setup.sh
+```
+
+(Dès la release suivant la 0.1.4, il est aussi joint aux fichiers de la release : `.../releases/latest/download/nial-setup.sh`.)
+
+L'assistant te pose les questions (mode d'accès : réseau local, domaine avec reverse proxy distant ou local ; IP du conteneur ; IP de Zoraxy ; Navidrome ; compte administrateur), refuse les valeurs qui feraient planter le serveur (`0.0.0.0` dans un LXC, `XXX`…), télécharge la release en vérifiant sa somme SHA-256, écrit `nial.env` et `navidrome.pass` avec les bons droits, crée l'administrateur, démarre le service et vérifie qu'il répond. Si NIAL CONTROL est déjà installé, il remplace seulement la configuration (ancienne copie gardée en `nial.env.bak.*`). Option `--version X.Y.Z` pour une version précise.
+
+### Méthode manuelle
+
 Remplacez `0.1.1` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et [`docs/releases/`](docs/releases/README.md)).
 
 ```bash

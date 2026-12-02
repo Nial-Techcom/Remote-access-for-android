@@ -16,5 +16,6 @@ cp -r "$ROOT/deploy" "$STAGE/deploy"
 rm -rf "$STAGE"/dist/*.map 2>/dev/null || true
 # Archive reproductible : ordre, dates et proprietaires normalises
 ( cd "$STAGE" && tar --sort=name --mtime='2020-01-01 00:00:00Z' --owner=0 --group=0 --numeric-owner -czf "$OUT/nial-control-server-$VERSION.tar.gz" . )
+cp "$ROOT/scripts/setup.sh" "$OUT/nial-setup.sh"   # assistant d'installation, publié avec la release
 ( cd "$OUT" && sha256sum "nial-control-server-$VERSION.tar.gz" > SHA256SUMS )
 echo "$OUT/nial-control-server-$VERSION.tar.gz"

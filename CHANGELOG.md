@@ -3,6 +3,8 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+### Ajoute
+- `scripts/setup.sh` (joint aux releases sous le nom `nial-setup.sh`) : assistant interactif qui pose les questions, écrit la configuration, installe, crée l'administrateur et vérifie le démarrage.
 ### Documentation
 - INSTALLATION.md : exemple complet (Clients en local, Controllers par le domaine) et pièges connus (`HOST=0.0.0.0` dans un LXC sans IPv6, `TRUSTED_PROXIES` invalide).
 
