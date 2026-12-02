@@ -144,7 +144,7 @@ while :; do ask_secret NAVI_PASS "Mot de passe de ce compte (la saisie n'appara�
 
 # ---------------------------------------------------------------- pare-feu
 say "Pare-feu"
-info "Je peux installer nftables et fermer tous les ports entrants sauf ceux qui sont nécessaires :"
+info "Je peux installer ufw et fermer tous les ports entrants sauf ceux qui sont nécessaires :"
 info "le serveur (port $PORT, seulement depuis les adresses autorisées) et, si vous le voulez, SSH."
 info "Les connexions sortantes (Navidrome, mises à jour) restent libres."
 FW=0; FW_NET=""; SSH_PORT=""
@@ -198,39 +198,22 @@ write_env() {  # write_env FICHIER
   } >"$1"
 }
 
-# Règles nftables : tout entrant est refusé, sauf boucle locale, connexions déjà établies, ping, DHCP,
-# SSH et le port du serveur depuis les sources autorisées. Le sortant reste libre.
-write_ruleset() {  # write_ruleset FICHIER
+# Règles ufw (une par ligne, sans « ufw allow »). Politique : tout entrant refusé, sortant (Internet) libre.
+# ufw laisse déjà passer la boucle locale, le ping et les réponses DHCP.
+fw_specs() {
   local srcs=""
   case "$MODE" in
     1) srcs="$FW_NET" ;;
-    2) srcs="$PROXY_IP"; [ "$LAN_CLIENTS" = 1 ] && srcs="$srcs, $FW_NET" ;;
+    2) srcs="$PROXY_IP"; [ "$LAN_CLIENTS" = 1 ] && srcs="$srcs $FW_NET" ;;
     3) srcs="" ;;   # le proxy est sur cette machine : seul 127.0.0.1 (boucle locale) joint le serveur
   esac
-  {
-    echo "#!/usr/sbin/nft -f"
-    echo "# Généré par NIAL setup.sh le $(date -u +%FT%TZ). Recharger : nft -f /etc/nftables.conf"
-    echo "flush ruleset"
-    echo "table inet nial_fw {"
-    echo "  chain input {"
-    echo "    type filter hook input priority 0; policy drop;"
-    echo "    iif lo accept"
-    echo "    ct state established,related accept"
-    echo "    ct state invalid drop"
-    echo "    meta l4proto { icmp, ipv6-icmp } accept"
-    echo "    udp sport 67 udp dport 68 accept"
-    [ -n "$SSH_PORT" ] && echo "    ip saddr $FW_NET tcp dport $SSH_PORT accept"
-    [ -n "$srcs" ] && echo "    ip saddr { $srcs } tcp dport $PORT accept"
-    echo "  }"
-    echo "  chain forward { type filter hook forward priority 0; policy drop; }"
-    echo "  chain output  { type filter hook output priority 0; policy accept; }"
-    echo "}"
-  } >"$1"
+  [ -z "$SSH_PORT" ] || echo "from $FW_NET to any port $SSH_PORT proto tcp"
+  local x; for x in $srcs; do echo "from $x to any port $PORT proto tcp"; done
 }
 
 if [ -n "$ENV_ONLY" ]; then
   ( umask 027; write_env "$ENV_ONLY" )
-  [ "$FW" = 1 ] && write_ruleset "$ENV_ONLY.nft"
+  [ "$FW" = 1 ] && fw_specs >"$ENV_ONLY.ufw"
   say "Configuration écrite dans $ENV_ONLY (mot de passe Navidrome non écrit : mode --env-only)."
   exit 0
 fi
@@ -291,27 +274,45 @@ else warn "Création non terminée (compte déjà existant ?). Vous pourrez la r
 
 # --- pare-feu : appliqué EN DERNIER, avec retour automatique si vous perdez la main ---
 apply_firewall() {
-  say "Pare-feu"
-  if ! command -v nft >/dev/null; then
-    run apt-get install -y nftables >/dev/null 2>&1 || { warn "Installation de nftables impossible : pare-feu ignoré."; return 0; }
+  say "Pare-feu (ufw)"
+  if ! command -v ufw >/dev/null; then
+    DEBIAN_FRONTEND=noninteractive run apt-get install -y ufw >/dev/null 2>&1 || { warn "Installation de ufw impossible : pare-feu ignoré."; return 0; }
   fi
-  local rules; rules="$(mktemp)"; write_ruleset "$rules"
-  vinfo "Règles :"; [ "$VERBOSE" = 1 ] && sed 's/^/    /' "$rules" >&2
-  nft -c -f "$rules" 2>/dev/null || { warn "Règles refusées par nft (conteneur non privilégié ?) : pare-feu ignoré. Utilisez le pare-feu de Proxmox (CT → Pare-feu)."; rm -f "$rules"; return 0; }
-  [ -f /etc/nftables.conf ] && cp -p /etc/nftables.conf "/etc/nftables.conf.bak.$(date +%s)"
-  if ! nft -f "$rules" 2>/dev/null; then warn "Le noyau du conteneur refuse ces règles : pare-feu ignoré. Utilisez celui de Proxmox (CT → Pare-feu)."; rm -f "$rules"; return 0; fi
-  warn "Pare-feu appliqué. Vérifiez MAINTENANT depuis un autre appareil : http://$HOST_IP:$PORT/api/health${SSH_PORT:+ et SSH}."
+  local was_active=0; ufw status 2>/dev/null | grep -q '^Status: active' && was_active=1
+  local specs; mapfile -t specs < <(fw_specs)
+  local sp
+  vinfo "Politique : entrant refusé, sortant autorisé. Règles ajoutées :"
+  run ufw default deny incoming >/dev/null || { warn "ufw refuse de démarrer (conteneur non privilégié ?) : pare-feu ignoré. Utilisez celui de Proxmox (CT → Pare-feu)."; return 0; }
+  run ufw default allow outgoing >/dev/null
+  run ufw default deny routed >/dev/null
+  for sp in "${specs[@]}"; do
+    # shellcheck disable=SC2086
+    run ufw allow $sp >/dev/null
+  done
+  if ! run ufw --force enable >/dev/null 2>&1; then
+    warn "ufw n'a pas pu s'activer (le noyau du conteneur refuse souvent iptables) : pare-feu ignoré. Utilisez celui de Proxmox (CT → Pare-feu)."
+    for sp in "${specs[@]}"; do
+      # shellcheck disable=SC2086
+      ufw delete allow $sp >/dev/null 2>&1 || true
+    done
+    [ "$was_active" = 1 ] || ufw disable >/dev/null 2>&1 || true
+    return 0
+  fi
+  [ "$VERBOSE" != 1 ] || ufw status verbose | sed 's/^/    /' >&2
+  warn "Pare-feu activé. Vérifiez MAINTENANT depuis un autre appareil : http://$HOST_IP:$PORT/api/health${SSH_PORT:+ et SSH}."
   local a=""
   printf 'Tout fonctionne ? Répondez « o » dans 40 secondes pour le garder (sinon il sera retiré) : ' >&2
   IFS= read -r -t 40 a <"$IN" || true
   case "${a,,}" in
-    o|oui|y|yes)
-      install -m 644 "$rules" /etc/nftables.conf
-      systemctl enable nftables >/dev/null 2>&1 || warn "Impossible d'activer nftables au démarrage : les règles disparaîtront au redémarrage."
-      info "Pare-feu conservé et activé au démarrage (/etc/nftables.conf)." ;;
-    *) nft delete table inet nial_fw 2>/dev/null || true; warn "Pare-feu retiré (pas de confirmation). Relancez l'assistant pour réessayer." ;;
+    o|oui|y|yes) info "Pare-feu conservé (ufw démarre avec le conteneur). Internet reste accessible en sortie." ;;
+    *)
+      for sp in "${specs[@]}"; do
+        # shellcheck disable=SC2086
+        ufw delete allow $sp >/dev/null 2>&1 || true
+      done
+      if [ "$was_active" = 1 ]; then ufw default allow incoming >/dev/null 2>&1 || true; else ufw disable >/dev/null 2>&1 || true; fi
+      warn "Pare-feu retiré (pas de confirmation). Relancez l'assistant pour réessayer." ;;
   esac
-  rm -f "$rules"
 }
 
 # --- démarrage et contrôle ---
