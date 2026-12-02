@@ -4,7 +4,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 
 ## [Non publie]
 ### Ajoute
-- `scripts/setup.sh` (joint aux releases sous le nom `nial-setup.sh`) : assistant interactif qui pose les questions, écrit la configuration, installe, crée l'administrateur et vérifie le démarrage.
+- `scripts/setup.sh` (joint aux releases sous le nom `nial-setup.sh`) : assistant interactif qui pose les questions, écrit la configuration, installe, crée l'administrateur et vérifie le démarrage. Option `--verbose`, et pare-feu nftables facultatif (entrant fermé sauf serveur et SSH depuis le réseau local, sortant libre, retour automatique sans confirmation).
 ### Documentation
 - INSTALLATION.md : exemple complet (Clients en local, Controllers par le domaine) et pièges connus (`HOST=0.0.0.0` dans un LXC sans IPv6, `TRUSTED_PROXIES` invalide).
 

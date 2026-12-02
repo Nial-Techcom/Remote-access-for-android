@@ -76,6 +76,13 @@ v_domain() { [[ "$1" =~ ^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}
 v_port() { [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ] || { warn "Port invalide."; return 1; }; }
 v_http_url() { [[ "$1" =~ ^https?://[A-Za-z0-9._-]+(:[0-9]+)?(/.*)?$ ]] || { warn "Adresse du type http://192.168.1.104:4533 attendue."; return 1; }; }
 v_user() { [[ "$1" =~ ^[A-Za-z0-9._@-]{2,64}$ ]] || { warn "2 à 64 caractères : lettres, chiffres, . _ - @"; return 1; }; }
+v_cidr() {
+  local ip mask
+  if [[ "$1" =~ ^([0-9.]+)/([0-9]{1,2})$ ]]; then ip="${BASH_REMATCH[1]}"; mask="${BASH_REMATCH[2]}"; fi   # copié avant is_ipv4, qui réécrit BASH_REMATCH
+  { [ -n "${ip:-}" ] && is_ipv4 "$ip" && [ "$mask" -ge 8 ] && [ "$mask" -le 32 ]; } \
+    || { warn "Réseau du type 192.168.1.0/24 attendu (masque de 8 à 32 : un réseau plus large que /8 est refusé)."; return 1; }
+}
+v_ssh_port() { [ -z "$1" ] || v_port "$1"; }
 v_nonempty() { [ -n "$1" ] || { warn "Valeur obligatoire."; return 1; }; }
 
 default_ip() { ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1; }
@@ -135,6 +142,21 @@ ask NAVI_URL "Adresse de Navidrome" "http://192.168.1.104:4533" v_http_url
 ask NAVI_USER "Nom du compte Navidrome dédié" "nial-service" v_user
 while :; do ask_secret NAVI_PASS "Mot de passe de ce compte (la saisie n'apparaît pas)"; [ -n "$NAVI_PASS" ] && break; warn "Mot de passe obligatoire."; done
 
+# ---------------------------------------------------------------- pare-feu
+say "Pare-feu"
+info "Je peux installer nftables et fermer tous les ports entrants sauf ceux qui sont nécessaires :"
+info "le serveur (port $PORT, seulement depuis les adresses autorisées) et, si vous le voulez, SSH."
+info "Les connexions sortantes (Navidrome, mises à jour) restent libres."
+FW=0; FW_NET=""; SSH_PORT=""
+if yesno "Installer et activer ce pare-feu dans le conteneur ?" o; then
+  FW=1
+  NET_DEF="${HOST_IP%.*}.0/24"; [ "$MODE" = 3 ] && NET_DEF="$(default_ip | sed 's/\.[0-9]*$/.0\/24/')"
+  ask FW_NET "Réseau local autorisé à joindre le serveur et SSH" "${NET_DEF:-192.168.1.0/24}" v_cidr
+  SSH_DEF=""; ss -ltn 2>/dev/null | grep -q ':22 ' && SSH_DEF=22
+  ask SSH_PORT "Port SSH à garder ouvert depuis ce réseau (vide = aucun : la console Proxmox suffit)" "$SSH_DEF" v_ssh_port
+  info "Sans pare-feu dans le conteneur, pensez à celui de Proxmox (CT → Pare-feu) : mêmes règles, appliquées de l'extérieur."
+fi
+
 # ---------------------------------------------------------------- 4. administrateur
 say "4/5  Compte administrateur NIAL"
 if [ -z "$ENV_ONLY" ]; then
@@ -150,6 +172,7 @@ cat >&2 <<R
   Reverse proxy de confiance        : $([ "$TRUST" = 1 ] && echo "oui${PROXY_IP:+ ($PROXY_IP)}" || echo non)
   Clients en http local             : $([ "$ALLOW_LAN" = 1 ] && echo oui || echo non)
   Navidrome                         : $NAVI_URL (compte $NAVI_USER)
+  Pare-feu                          : $([ "$FW" = 1 ] && echo "oui (réseau $FW_NET${SSH_PORT:+, SSH $SSH_PORT})" || echo non)
 R
 yesno "Écrire la configuration et installer ?" o || die "Annulé. Rien n'a été modifié."
 
@@ -175,8 +198,39 @@ write_env() {  # write_env FICHIER
   } >"$1"
 }
 
+# Règles nftables : tout entrant est refusé, sauf boucle locale, connexions déjà établies, ping, DHCP,
+# SSH et le port du serveur depuis les sources autorisées. Le sortant reste libre.
+write_ruleset() {  # write_ruleset FICHIER
+  local srcs=""
+  case "$MODE" in
+    1) srcs="$FW_NET" ;;
+    2) srcs="$PROXY_IP"; [ "$LAN_CLIENTS" = 1 ] && srcs="$srcs, $FW_NET" ;;
+    3) srcs="" ;;   # le proxy est sur cette machine : seul 127.0.0.1 (boucle locale) joint le serveur
+  esac
+  {
+    echo "#!/usr/sbin/nft -f"
+    echo "# Généré par NIAL setup.sh le $(date -u +%FT%TZ). Recharger : nft -f /etc/nftables.conf"
+    echo "flush ruleset"
+    echo "table inet nial_fw {"
+    echo "  chain input {"
+    echo "    type filter hook input priority 0; policy drop;"
+    echo "    iif lo accept"
+    echo "    ct state established,related accept"
+    echo "    ct state invalid drop"
+    echo "    meta l4proto { icmp, ipv6-icmp } accept"
+    echo "    udp sport 67 udp dport 68 accept"
+    [ -n "$SSH_PORT" ] && echo "    ip saddr $FW_NET tcp dport $SSH_PORT accept"
+    [ -n "$srcs" ] && echo "    ip saddr { $srcs } tcp dport $PORT accept"
+    echo "  }"
+    echo "  chain forward { type filter hook forward priority 0; policy drop; }"
+    echo "  chain output  { type filter hook output priority 0; policy accept; }"
+    echo "}"
+  } >"$1"
+}
+
 if [ -n "$ENV_ONLY" ]; then
   ( umask 027; write_env "$ENV_ONLY" )
+  [ "$FW" = 1 ] && write_ruleset "$ENV_ONLY.nft"
   say "Configuration écrite dans $ENV_ONLY (mot de passe Navidrome non écrit : mode --env-only)."
   exit 0
 fi
@@ -235,6 +289,31 @@ say "Création de l'administrateur « $ADMIN_USER »"
 if runuser -u nial -- env DATA_DIR="$NIAL_DATA" "$NIAL_ROOT/node/bin/node" "$NIAL_ROOT/current/dist/cli.js" create-admin "$ADMIN_USER" <"$IN"; then :
 else warn "Création non terminée (compte déjà existant ?). Vous pourrez la refaire : runuser -u nial -- env DATA_DIR=$NIAL_DATA $NIAL_ROOT/node/bin/node $NIAL_ROOT/current/dist/cli.js create-admin <identifiant>"; fi
 
+# --- pare-feu : appliqué EN DERNIER, avec retour automatique si vous perdez la main ---
+apply_firewall() {
+  say "Pare-feu"
+  if ! command -v nft >/dev/null; then
+    run apt-get install -y nftables >/dev/null 2>&1 || { warn "Installation de nftables impossible : pare-feu ignoré."; return 0; }
+  fi
+  local rules; rules="$(mktemp)"; write_ruleset "$rules"
+  vinfo "Règles :"; [ "$VERBOSE" = 1 ] && sed 's/^/    /' "$rules" >&2
+  nft -c -f "$rules" 2>/dev/null || { warn "Règles refusées par nft (conteneur non privilégié ?) : pare-feu ignoré. Utilisez le pare-feu de Proxmox (CT → Pare-feu)."; rm -f "$rules"; return 0; }
+  [ -f /etc/nftables.conf ] && cp -p /etc/nftables.conf "/etc/nftables.conf.bak.$(date +%s)"
+  if ! nft -f "$rules" 2>/dev/null; then warn "Le noyau du conteneur refuse ces règles : pare-feu ignoré. Utilisez celui de Proxmox (CT → Pare-feu)."; rm -f "$rules"; return 0; fi
+  warn "Pare-feu appliqué. Vérifiez MAINTENANT depuis un autre appareil : http://$HOST_IP:$PORT/api/health${SSH_PORT:+ et SSH}."
+  local a=""
+  printf 'Tout fonctionne ? Répondez « o » dans 40 secondes pour le garder (sinon il sera retiré) : ' >&2
+  IFS= read -r -t 40 a <"$IN" || true
+  case "${a,,}" in
+    o|oui|y|yes)
+      install -m 644 "$rules" /etc/nftables.conf
+      systemctl enable nftables >/dev/null 2>&1 || warn "Impossible d'activer nftables au démarrage : les règles disparaîtront au redémarrage."
+      info "Pare-feu conservé et activé au démarrage (/etc/nftables.conf)." ;;
+    *) nft delete table inet nial_fw 2>/dev/null || true; warn "Pare-feu retiré (pas de confirmation). Relancez l'assistant pour réessayer." ;;
+  esac
+  rm -f "$rules"
+}
+
 # --- démarrage et contrôle ---
 say "Démarrage"
 run systemctl restart nial-control
@@ -250,6 +329,7 @@ if [ "$OK" = 1 ]; then
   info "Dans les apps Client/Controller, saisissez : $([ "$MODE" = 1 ] && echo "http://$HOST_IP:$PORT" || echo "$PUBLIC_URL$([ "$LAN_CLIENTS" = 1 ] && echo " (ou http://$HOST_IP:$PORT en local)")")"
   [ "$MODE" = 1 ] || info "Pensez à régler le reverse proxy : $DOMAIN → http://$HOST_IP:$PORT (et pare-feu : port $PORT ouvert seulement au proxy)."
   info "Donnez une IP fixe à ce conteneur (Proxmox → Réseau), sinon « HOST » ne correspondra plus si l'adresse change."
+  [ "$FW" != 1 ] || apply_firewall
 else
   warn "Le serveur ne répond pas. Cause probable :"
   journalctl -u nial-control -n 12 --no-pager 2>/dev/null | sed 's/^/  | /' || true
