@@ -3,6 +3,8 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+### Documentation
+- INSTALLATION.md : exemple complet (Clients en local, Controllers par le domaine) et pièges connus (`HOST=0.0.0.0` dans un LXC sans IPv6, `TRUSTED_PROXIES` invalide).
 
 ## [0.1.4] - 2026-12-01
 ### Ajoute

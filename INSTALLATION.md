@@ -197,6 +197,31 @@ Pourquoi vérifier : l'application aura accès à ton serveur. La somme prouve q
 
 **Utiliser l'adresse locale en http (sans HTTPS) :** dans `/etc/nial-control/nial.env` mets `PUBLIC_URL=http://192.168.1.129:8080` et `ALLOW_LAN_HTTP=1`, puis `systemctl restart nial-control`. Dans les apps, saisis la même adresse `http://…`. Seules les adresses locales (192.168.x.x, 10.x, 172.16-31.x, `.local`) sont acceptées en http ; tout le reste exige https. Attention : sur ce lien, mots de passe et jetons ne sont pas chiffrés.
 
+### Exemple de configuration : Clients en local, Controllers par le domaine
+
+Cas : Navidrome sur `192.168.1.104:4533`, serveur NIAL dans le CT `192.168.1.129`, reverse proxy Zoraxy sur `192.168.1.100`, domaine `nial-control.nial-tech.com` (Cloudflare). Les Clients utilisent `http://192.168.1.129:8080`, les Controllers le domaine en https.
+
+```
+NODE_ENV=production
+HOST=192.168.1.129          # l'IP du CT (pas 0.0.0.0 dans un LXC sans IPv6, pas une URL)
+PORT=8080
+PUBLIC_URL=https://nial-control.nial-tech.com
+ALLOW_LAN_HTTP=1
+RELAY_ENABLED=1
+STREAM_BASE_URL=http://192.168.1.129:8080   # les Clients lisent la musique en local
+TRUST_PROXY=1
+TRUSTED_PROXIES=192.168.1.100               # IP locale réelle de Zoraxy (jamais XXX ni 0.0.0.0/0)
+DATA_DIR=/var/lib/nial-control
+LOG_LEVEL=info
+NAVIDROME_URL=http://192.168.1.104:4533
+NAVIDROME_USER=nial-service
+NAVIDROME_PASSWORD_FILE=/etc/nial-control/navidrome.pass
+```
+
+Après modification : `systemctl restart nial-control`, `sleep 4`, puis `curl http://192.168.1.129:8080/api/health`. Si le service tourne en boucle (`activating`), lis la cause avec `journalctl -u nial-control -n 20 --no-pager`. Donne une **IP fixe** au CT dans Proxmox, sinon `HOST` ne correspondra plus après un changement d'adresse.
+
+Pour le domaine : DNS Cloudflare vers ton IP publique, port 443 de la box redirigé vers Zoraxy, règle Zoraxy vers `http://192.168.1.129:8080`. Une erreur 521 de Cloudflare signifie que l'origine (box ou Zoraxy) n'est pas joignable.
+
 **PC Windows :** lance `NIAL-Controller-Windows-v….exe` (Windows peut afficher un avertissement SmartScreen car l'installateur n'est pas signé : clique « Informations complémentaires » puis « Exécuter quand même »).
 
 **PC Debian/Ubuntu :** `apt install ./NIAL-Controller-Linux-v….deb` (dans le CT sans sudo : `apt install ...` en root), puis `nial-controller`.
