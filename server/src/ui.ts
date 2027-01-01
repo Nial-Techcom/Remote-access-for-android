@@ -17,7 +17,7 @@ export const UI_HTML = `<!doctype html>
 <body>
 <header>
   <h1>NIAL Control</h1>
-  <span id="health" class="chip" role="status">Vérification…</span>
+  <div class="chips"><span id="link" class="chip" role="status" hidden></span><span id="health" class="chip" role="status">Vérification…</span></div>
 </header>
 <main>
   <section id="login" hidden>
@@ -50,6 +50,7 @@ export const UI_HTML = `<!doctype html>
       </nav>
       <div class="me"><span id="who"></span><button id="logout" type="button" class="sec">Se déconnecter</button></div>
     </div>
+    <p id="linkWarn" class="warnbox" role="alert" hidden></p>
     <p id="panelError" class="error" role="alert"></p>
 
     <div id="tab-devices" hidden>
@@ -108,6 +109,11 @@ export const UI_HTML = `<!doctype html>
     </div>
   </section>
 </main>
+<dialog id="popup" aria-labelledby="popupTitle">
+  <h3 id="popupTitle"></h3>
+  <p id="popupText"></p>
+  <button id="popupClose" type="button">Compris</button>
+</dialog>
 <script src="/ui/app.js"></script>
 </body>
 </html>
@@ -155,6 +161,10 @@ nav button[aria-current] { color:var(--acc); border-color:var(--acc); }
 .meta { color:var(--mut); font-size:14px; }
 .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
 .result { background:var(--card); border-radius:16px; padding:16px; margin-bottom:20px; }
+.chips { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.warnbox { margin:0 0 16px; padding:12px 16px; border-radius:12px; background:var(--card); color:var(--acc); } .warnbox.stop { color:var(--ko); }
+dialog { width:min(480px, calc(100% - 32px)); padding:24px; border:0; border-radius:16px; background:var(--card); color:var(--fg); } dialog::backdrop { background:rgba(0,0,0,.65); }
+#popupText { margin:0 0 20px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .update { max-width:640px; } .update > :first-child { margin-top:0; } .update > :last-child { margin-bottom:0; } h3 { font-size:18px; margin:0 0 8px; }
 code { overflow-wrap:anywhere; } .cmd { display:block; padding:12px; border-radius:10px; background:var(--bg); color:var(--acc); }
 .code { display:block; font:700 32px/1.3 ui-monospace, monospace; letter-spacing:.14em; color:var(--acc); overflow-wrap:anywhere; }
@@ -288,7 +298,7 @@ export const UI_JS = `
   $('upCheck').addEventListener('click', function () {
     act(async function () {
       var r = await api('POST', '/api/updates/check');
-      drawn.updates = null;
+      drawn.updates = null; loadNotice();
       if (r.adminNotified && me.role !== 'admin') alert('La version ' + r.latest + ' est disponible. L\\'administrateur est prévenu par e-mail.');
       else if (!r.updateAvailable) alert('Ce serveur est à jour.');
     });
@@ -302,6 +312,29 @@ export const UI_JS = `
     act(function () { return api('PUT', '/api/updates/alerts', { email: $('alertEmail').value.trim() }); });
   });
   $('alertOff').addEventListener('click', function () { act(function () { return api('DELETE', '/api/updates/alerts'); }); });
+
+  // ---- serveur de licences : etat, maintenance, messages ----
+  var shown = {}, noticeTimer = null;
+  function duration(ms) { var h = Math.max(0, Math.round(ms / 3600000)); return h < 1 ? "moins d'une heure" : h + ' h'; }
+  async function loadNotice() {
+    if (!me) return;
+    try {
+      var n = await api('GET', '/api/notice'), l = n.link, c = $('link'), w = $('linkWarn');
+      if (!me) return;
+      c.hidden = false;
+      c.textContent = l.state === 'connected' ? 'Serveur de licences connecté' : l.state === 'lost' ? 'Serveur de licences injoignable' : 'Serveur de licences : vérification…';
+      c.className = 'chip ' + (l.state === 'connected' ? 'ok' : l.state === 'lost' ? 'ko' : '');
+      w.hidden = l.state !== 'lost';
+      w.className = 'warnbox' + (n.maintenance ? ' stop' : '');
+      w.textContent = n.maintenance || 'Serveur de licences injoignable depuis ' + duration(Date.now() - l.lastContactAt) + '. Sans retour de la liaison, le service passera en maintenance dans ' + duration(l.maintenanceAt - Date.now()) + '.';
+      if (n.notice && !shown[n.notice.id] && !$('popup').open) {
+        shown[n.notice.id] = true;
+        $('popupTitle').textContent = n.notice.title; $('popupText').textContent = n.notice.message;
+        $('popup').showModal();
+      }
+    } catch (e) { /* la sante du serveur est deja affichee */ }
+  }
+  $('popupClose').addEventListener('click', function () { $('popup').close(); });
 
   // ---- telephones ----
   function batteryText(b) { return 'Batterie ' + Math.round(b.level * 100) + ' %' + (b.charging ? ', en charge' : ''); }
@@ -378,6 +411,7 @@ export const UI_JS = `
     'pairing.code_created': 'Code d\\'association créé', 'pairing.device_registered': 'Téléphone associé', 'device.approve': 'Téléphone validé', 'device.update': 'Téléphone modifié', 'device.revoke': 'Téléphone révoqué',
     'device.connect': 'Téléphone connecté', 'device.disconnect': 'Téléphone déconnecté', 'device.auth_failed': 'Téléphone refusé', 'user.create_admin_cli': 'Administrateur créé (ligne de commande)', 'user.reset_token_cli': 'Jeton de réinitialisation créé (ligne de commande)',
     'update.alerts_on': 'Alertes de mise à jour activées', 'update.alerts_off': 'Alertes de mise à jour arrêtées', 'update.requested': 'Mise à jour lancée',
+    'license.maintenance_on': 'Mise en maintenance (serveur de licences injoignable)', 'license.maintenance_off': 'Fin de la maintenance',
     'device.grant': 'Accès accordé', 'device.grant_removed': 'Accès retiré', 'relay.transfer': 'Transfert audio'
   };
   var WARN = /failed|locked|reuse/;
@@ -424,15 +458,17 @@ export const UI_JS = `
   function show(loggedIn) {
     $('login').hidden = loggedIn; $('panel').hidden = !loggedIn;
     if (timer) { clearInterval(timer); timer = null; }
+    if (noticeTimer) { clearInterval(noticeTimer); noticeTimer = null; }
     if (!loggedIn) return;
     document.querySelectorAll('#tabs .admin').forEach(function (b) { b.hidden = me.role !== 'admin'; });
     open('devices');
+    loadNotice(); noticeTimer = setInterval(function () { if (!document.hidden) loadNotice(); }, 30000);
     // Le journal n'est pas recharge tout seul : cela effacerait les lignes plus anciennes deja affichees.
     timer = setInterval(function () { if (!document.hidden && tab !== 'audit') refreshTab(); }, 5000);
   }
 
   function signOut(message) {
-    access = null; refresh = null; me = null; drawn = {}; names = {}; oldest = null; applying = false; $('alertEmail').value = '';
+    access = null; refresh = null; me = null; drawn = {}; names = {}; oldest = null; applying = false; $('alertEmail').value = ''; $('link').hidden = true; $('linkWarn').hidden = true; if ($('popup').open) $('popup').close();
     ['devices', 'users', 'audit', 'server', 'pairResult', 'userResult'].forEach(function (id) { $(id).textContent = ''; });
     $('loginError').textContent = message || '';
     show(false);

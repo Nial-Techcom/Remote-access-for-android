@@ -33,7 +33,13 @@ Le bouton est actif d'office sur une nouvelle installation. Sur un serveur déj�
 
 Le service n'obtient aucun droit root : il dépose un fichier vide, que systemd (`nial-update.path`) détecte pour lancer `web-update.sh`. Seule la dernière release officielle, plus récente que la version en place, peut être installée.
 
-**Données transmises** au serveur NIAL (`UPDATE_SERVER_URL`) : la version installée. L'adresse e-mail et un identifiant aléatoire ne le sont que si vous activez les alertes. `UPDATE_SERVER_URL=` (vide) dans `/etc/nial-control/nial.env` désactive tout.
+**Données transmises** au serveur NIAL (`UPDATE_SERVER_URL`) : la version installée. L'adresse e-mail et un identifiant aléatoire ne le sont que si vous activez les alertes.
+
+### Liaison avec le serveur de licences
+
+Le serveur contacte `https://lcsinfra.nial-tech.com` toutes les 5 minutes ; l'état est affiché en haut de la page web. **Après 72 h sans réponse, le service se met en maintenance**, même auto-hébergé : pilotage, bibliothèque et lecture en flux sont bloqués. La musique déjà téléchargée sur les téléphones reste lisible. La connexion à la page web, les Paramètres et les mises à jour restent accessibles, et tout reprend seul au retour de la liaison (ou tout de suite avec **Vérifier les mises à jour**).
+
+Autorisez donc la sortie HTTPS vers ce domaine dans votre pare-feu. `UPDATE_SERVER_URL` vide équivaut à ne jamais joindre le serveur.
 
 ## Ce que fait une mise à jour
 

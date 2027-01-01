@@ -3,6 +3,10 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+### Ajoute
+- Etat de la liaison avec le serveur de licences (page web), contacte toutes les 5 minutes.
+- **Maintenance automatique apres 72 h sans contact avec le serveur de licences**, y compris en auto-heberge : pilotage et lecture en flux bloques, reprise automatique au retour. Connexion, Parametres et mises a jour restent accessibles. `UPDATE_SERVER_URL` vide revient a ne jamais le contacter.
+- Popup des messages publies par le serveur principal (page web et Controller).
 ### Corrige
 - Derriere Cloudflare, les pannes d'un service externe (mises a jour, Navidrome) affichaient « Erreur 502 » sans explication : la raison est maintenant visible.
 

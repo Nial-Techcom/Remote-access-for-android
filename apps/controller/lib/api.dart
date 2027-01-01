@@ -176,6 +176,9 @@ class Api extends ChangeNotifier {
   /// Demande au serveur s'il existe une mise à jour ; si oui, il prévient l'administrateur par e-mail.
   Future<Map<String, dynamic>> checkServerUpdate() async => Map<String, dynamic>.from(await post('/api/updates/check') as Map);
 
+  /// Message du serveur principal, état de sa liaison, maintenance.
+  Future<Map<String, dynamic>> notice() async => Map<String, dynamic>.from(await get('/api/notice') as Map);
+
   Future<List<Map<String, dynamic>>> devices() async {
     final r = await get('/api/devices') as Map;
     return (r['devices'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();

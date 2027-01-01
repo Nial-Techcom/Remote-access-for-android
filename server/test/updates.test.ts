@@ -96,6 +96,44 @@ describe('mises a jour', () => {
     expect((await api(h, 'POST', '/api/updates/check', { token: off.user })).status).toBe(409); expect(off.calls).toHaveLength(0);
   });
 
+  it('liaison : perdue puis maintenance apres 72 h, tout reprend au retour', async () => {
+    const s = await setup(), H = 3600_000, u = h.ctx.updates as any;
+    const code = async (path: string, token = s.user) => (await api(h, 'GET', path, { token })).status;
+    const notice = async () => (await api(h, 'GET', '/api/notice', { token: s.user })).body;
+    expect((await api(h, 'GET', '/api/notice')).status).toBe(401);
+    await u.beat(); expect((await notice()).link).toMatchObject({ state: 'connected', maintenance: false });
+    s.st.status = 521; // page d'erreur de Cloudflare
+    u.lastContact = Date.now() - 71 * H;
+    for (let i = 0; i < 4; i++) await u.beat();
+    expect(await notice()).toMatchObject({ maintenance: null, link: { state: 'lost', maintenance: false } });
+    expect(await code('/api/devices')).toBe(200);
+    u.lastContact = Date.now() - 73 * H;
+    const blocked = await api(h, 'GET', '/api/devices', { token: s.user });
+    expect(blocked.status).toBe(503); expect(blocked.body).toMatchObject({ maintenance: true }); expect(blocked.body.error).toContain('maintenance');
+    for (const p of ['/api/library/playlists', '/s/abc', '/api/devices?x=/api/health', '/api/healthx']) expect(await code(p), p).toBe(503);
+    for (const p of ['/', '/ui/app.js', '/api/health', '/api/auth/me', '/api/updates', '/api/client-versions']) expect(await code(p), p).toBe(200);
+    for (const p of ['/api/status', '/api/users', '/api/audit']) expect(await code(p, s.admin), p).toBe(200);
+    expect((await notice()).maintenance).toContain('72 heures');
+    s.st.status = 200;
+    await api(h, 'POST', '/api/updates/check', { token: s.user }); // un simple clic suffit
+    expect((await notice()).link.state).toBe('connected'); expect(await code('/api/devices')).toBe(200);
+  });
+
+  it('liaison : la date du dernier contact survit au redemarrage, et un seul echec ne suffit pas apres un long arret', async () => {
+    await setup(); let now = 1_800_000_000_000, up = true;
+    const make = (serverUrl = 'https://maj.test') => new UpdateService({ version: '0.1.0', serverUrl, dataDir: h.dir, statusFile: '/x', now: () => now, fetchImpl: (async () => { if (!up) throw new TypeError('x'); return Response.json({ error: 'version inconnue', notice: { id: 'n1', level: 'info', title: 'T', message: 'M' } }, { status: 503 }); }) as typeof fetch });
+    writeFileSync(join(h.dir, 'license-link.json'), JSON.stringify({ lastContactAt: now }));
+    let u = make(); await u.beat();
+    expect(u.link().state).toBe('connected'); expect(u.notice?.title).toBe('T'); // 503 du serveur lui-meme : joignable
+    now += 100 * 3600_000; up = false; u = make();
+    expect(u.link()).toMatchObject({ state: 'unknown', maintenance: false });
+    await u.beat(); await u.beat(); expect(u.link().maintenance).toBe(false);
+    expect(await u.beat()).toBe(60_000); expect(u.link().maintenance).toBe(true);
+    up = true; await u.beat(); expect(u.link().maintenance).toBe(false);
+    // adresse vide : jamais de contact, donc maintenance apres 72 h aussi
+    now += 73 * 3600_000; const off = make(''); for (let i = 0; i < 3; i++) await off.beat(); expect(off.link().maintenance).toBe(true);
+  });
+
   it('compare les versions et refuse un serveur de mises a jour sans HTTPS', async () => {
     await setup();
     expect([isOlder('0.1.9', '0.1.10'), isOlder('0.2.0', '0.1.9'), isOlder('0.2.0', '0.2.0'), isOlder('0.2.0-rc.1', '0.2.0')]).toEqual([true, false, false, true]);

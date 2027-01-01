@@ -53,6 +53,24 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('message du serveur principal affiché une fois, bandeau de maintenance', (t) async {
+    final srv = FakeServer()
+      ..notice = {'maintenance': 'Service en maintenance', 'notice': {'id': 'n1', 'level': 'info', 'title': 'Bonjour', 'message': 'Maintenance terminée.'}};
+    final (api, rt) = await srv.connect();
+    await show(t, HomeScreen(api: api, rt: rt), const Size(320, 640), text: 1.5);
+    expect(find.text('Bonjour'), findsOneWidget);
+    await t.tap(find.text('Compris'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Service en maintenance'), findsOneWidget);
+    srv.notice = {...srv.notice!, 'maintenance': null};
+    await t.pump(const Duration(seconds: 61));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Bonjour'), findsNothing);
+    expect(find.text('Service en maintenance'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('pause et validation depuis la liste', (t) async {
     final srv = FakeServer();
     final (api, rt) = await srv.connect();

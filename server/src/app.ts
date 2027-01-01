@@ -40,6 +40,7 @@ export interface AppContext {
   housekeeping: () => HousekeepingResult;
 }
 
+const MAINTENANCE_TEXT = 'Service en maintenance : le serveur de licences ne repond plus depuis 72 heures. Tout reprendra automatiquement a son retour.';
 const username = z.string().min(3).max(40).regex(/^[A-Za-z0-9._-]+$/);
 const deviceName = z.string().trim().min(1).max(60);
 const capsSchema = z.array(permissionSchema).max(10);
@@ -72,13 +73,21 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   const runHousekeeping = () => { try { const r = housekeeping(db); app.log.info(r, 'purge terminee'); return r; } catch (e) { app.log.warn({ err: e }, 'purge impossible'); return { sessions: 0, pairingCodes: 0, pendingDevices: 0, commands: 0, hashes: 0 }; } };
   runHousekeeping();
   const hkTimer = setInterval(runHousekeeping, 6 * 3600_000); hkTimer.unref();
-  // Mises a jour : peu apres le demarrage puis toutes les 12 h (decale au hasard pour ne pas interroger tous en meme temps).
+  // Contact regulier avec le serveur de licences : mises a jour, messages, et maintenance apres 72 h sans reponse.
   let upTimer: NodeJS.Timeout | undefined;
   const planUpdateCheck = (delay: number) => {
-    upTimer = setTimeout(() => { void updates.check().catch((e: unknown) => app.log.warn({ err: e }, 'recherche de mise a jour impossible')).finally(() => planUpdateCheck(12 * 3600_000 + Math.random() * 3600_000)); }, delay);
+    upTimer = setTimeout(() => {
+      const before = updates.link();
+      void updates.beat().then((next) => {
+        const after = updates.link();
+        if (after.state !== before.state) app.log[after.state === 'lost' ? 'warn' : 'info']({ state: after.state, lastContactAt: new Date(after.lastContactAt).toISOString() }, 'liaison avec le serveur de licences');
+        if (after.maintenance !== before.maintenance) audit.log({ actorType: 'system', action: after.maintenance ? 'license.maintenance_on' : 'license.maintenance_off' });
+        planUpdateCheck(next + Math.random() * 20_000);
+      });
+    }, delay);
     upTimer.unref();
   };
-  if (config.env !== 'test' && updates.enabled) planUpdateCheck(60_000 + Math.random() * 240_000);
+  if (config.env !== 'test') planUpdateCheck(2_000 + Math.random() * 8_000);
 
   await app.register(helmet, { contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }, hsts: { maxAge: 63072000, includeSubDomains: true }, referrerPolicy: { policy: 'no-referrer' } });
   await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
@@ -108,6 +117,14 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     req.log.error({ err }, 'erreur interne');
     return reply.code(500).send({ error: 'Erreur interne' });
   });
+  // ---- maintenance : plus de 72 h sans contact avec le serveur de licences ----
+  // Restent ouverts : connexion, comptes, journal, parametres et mises a jour (pour pouvoir reparer), sante (update.sh en depend)
+  // et les WebSocket (les telephones restent connectes et tout reprend seul).
+  const OPEN = /^\/($|ui\/|ws\/|api\/(health|auth|users|audit|status|updates|notice|client-versions)(\/|$))/;
+  app.addHook('onRequest', async (req, reply) => {
+    if (!OPEN.test(req.url.split('?')[0] ?? '') && updates.link().maintenance) return reply.code(503).send({ error: MAINTENANCE_TEXT, maintenance: true });
+  });
+
   // ---- page web d'administration minimale (voir ui.ts) ----
   const page = (type: string, body: string, csp: boolean) => async (_req: FastifyRequest, reply: FastifyReply) => {
     if (csp) reply.header('content-security-policy', UI_CSP);
@@ -149,6 +166,11 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   });
 
   // ---- mises a jour ----
+  // Popup et etat de la liaison, pour tous les comptes (page web et Controller).
+  app.get('/api/notice', { preHandler: requireAuth }, async () => {
+    const link = updates.link();
+    return { notice: updates.notice, link, maintenance: link.maintenance ? MAINTENANCE_TEXT : null };
+  });
   app.get('/api/updates', { preHandler: requireAuth }, async (req) => {
     if (me(req).role !== 'admin') return updates.info();
     const creator = auth.listUsers().find((u) => u.role === 'admin' && !u.disabled);

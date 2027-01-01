@@ -9,6 +9,7 @@ import 'package:nial_controller/realtime.dart';
 /// Faux serveur NIAL en mémoire : enregistre les requêtes envoyées par l'application.
 class FakeServer {
   final List<(String, String, dynamic)> sent = [];
+  Map<String, dynamic>? notice;
 
   static Map<String, dynamic> song(int i) => {'id': 's$i', 'title': 'Morceau numéro $i', 'artist': 'Artiste', 'album': 'Un album', 'durationSec': 180 + i};
   static final devices = [
@@ -27,6 +28,7 @@ class FakeServer {
   Object? _answer(String method, String path) => switch ((method, path)) {
         ('POST', '/api/auth/login') => {'accessToken': 'x', 'refreshToken': 'y', 'user': {'id': 'u', 'username': 'nino', 'role': 'admin'}},
         ('GET', '/api/devices') => {'devices': devices},
+        ('GET', '/api/notice') => notice,
         ('GET', '/api/client-versions') => {'latest': {'android': '0.4.0', 'ios': '0.8.0'}},
         ('GET', '/api/library/playlists') => {'playlists': [for (var i = 0; i < 7; i++) {'id': 'p$i', 'name': 'Playlist $i', 'songCount': 12 + i}]},
         ('GET', '/api/library/playlists/p0') => {'id': 'p0', 'name': 'Playlist 0', 'songs': [for (var i = 0; i < 12; i++) song(i)]},

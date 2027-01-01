@@ -26,7 +26,40 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     widget.rt.refresh();
-    _poll = Timer.periodic(const Duration(seconds: 15), (_) => widget.rt.refresh());
+    _checkNotice();
+    _poll = Timer.periodic(const Duration(seconds: 15), (_) {
+      widget.rt.refresh();
+      if (++_ticks % 4 == 0) _checkNotice();
+    });
+  }
+
+  int _ticks = 0;
+  String? _maintenance;
+  final _shown = <String>{};
+
+  /// Bandeau de maintenance, et message du serveur principal affiché une fois par lancement.
+  Future<void> _checkNotice() async {
+    final Map<String, dynamic> r;
+    try {
+      r = await widget.api.notice();
+    } catch (_) {
+      return; // serveur plus ancien ou injoignable : déjà signalé ailleurs
+    }
+    if (!mounted) return;
+    final was = _maintenance;
+    setState(() => _maintenance = r['maintenance'] as String?);
+    if (was != null && _maintenance == null) widget.rt.refresh();
+    final n = r['notice'] as Map?;
+    if (n == null || !_shown.add('${n['id']}')) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        scrollable: true,
+        title: Text('${n['title']}'),
+        content: Text('${n['message']}'),
+        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Compris'))],
+      ),
+    );
   }
 
   @override
@@ -84,9 +117,23 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= Nial.wide;
-    final body = IndexedStack(index: tab, children: [
+    final pages = IndexedStack(index: tab, children: [
       _Devices(api: widget.api, rt: widget.rt, onPair: _pair),
       LibraryScreen(api: widget.api, rt: widget.rt),
+    ]);
+    final body = Column(children: [
+      if (_maintenance != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Panel(
+            child: Row(children: [
+              const Icon(Icons.build_circle_rounded, color: Nial.accent),
+              const SizedBox(width: 12),
+              Expanded(child: Text(_maintenance!)),
+            ]),
+          ),
+        ),
+      Expanded(child: pages),
     ]);
     return Scaffold(
       appBar: AppBar(
