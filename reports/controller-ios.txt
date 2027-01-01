@@ -1,10 +1,10 @@
 # controller-ios — success
-commit: 3397d1559970c8207d631420bc17e4bfd6e555ef
-run: 46728108744 (tentative 1)
-date: 2026-12-01T19:38:31Z
+commit: 2895b864b680824d5500c5be489b8121a9e89d3f
+run: 53180665086 (tentative 1)
+date: 2027-01-01T18:31:46Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
-Framework • revision d8a9f9a52e (1 year, 10 months ago) • 2025-01-31 16:07:18 -0500
+Framework • revision d8a9f9a52e (1 year, 11 months ago) • 2025-01-31 16:07:18 -0500
 Engine • revision 82bd5b7209
 Tools • Dart 3.6.2 • DevTools 2.40.3
 
@@ -120,8 +120,8 @@ Downloading packages...
 + flutter_secure_storage_windows 3.1.2 (4.2.2 available)
 + flutter_test 0.0.0 from sdk flutter
 + flutter_web_plugins 0.0.0 from sdk flutter
-+ http 1.6.0
-+ http_parser 4.1.2
++ http 1.7.0
++ http_parser 4.1.3
 + js 0.6.7 (0.7.2 available)
 + leak_tracker 10.0.7 (11.0.2 available)
 + leak_tracker_flutter_testing 3.0.8 (3.0.10 available)
@@ -131,12 +131,12 @@ Downloading packages...
 + material_color_utilities 0.11.1 (0.13.1 available)
 + meta 1.15.0 (1.19.0 available)
 + path 1.9.0 (1.9.1 available)
-+ path_provider 2.1.5 (2.1.6 available)
-+ path_provider_android 2.2.17 (2.3.1 available)
-+ path_provider_foundation 2.4.1 (2.6.0 available)
-+ path_provider_linux 2.2.1 (2.2.2 available)
++ path_provider 2.1.5 (2.1.7 available)
++ path_provider_android 2.2.17 (2.3.2 available)
++ path_provider_foundation 2.4.1 (2.6.1 available)
++ path_provider_linux 2.2.1 (2.2.3 available)
 + path_provider_platform_interface 2.1.2 (2.1.3 available)
-+ path_provider_windows 2.3.0
++ path_provider_windows 2.3.0 (2.3.1 available)
 + platform 3.1.6 (3.2.0 available)
 + plugin_platform_interface 2.1.8
 + sky_engine 0.0.0 from sdk flutter
@@ -145,7 +145,7 @@ Downloading packages...
 + stream_channel 2.1.2 (2.1.4 available)
 + string_scanner 1.3.0 (1.4.1 available)
 + term_glyph 1.2.1 (1.2.2 available)
-+ test_api 0.7.3 (0.7.15 available)
++ test_api 0.7.3 (0.7.16 available)
 + typed_data 1.4.0
 + vector_math 2.1.4 (2.4.4 available)
 + vm_service 14.3.0 (15.4.0 available)
@@ -155,19 +155,28 @@ Downloading packages...
 + win32 5.10.1 (6.4.0 available)
 + xdg_directories 1.1.0
 Changed 52 dependencies!
-39 packages have newer versions incompatible with dependency constraints.
+40 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 
-✅ http:// accepté seulement pour une adresse locale
-✅ détection des Clients pas à jour
-✅ l'adresse du serveur doit être en HTTPS
-✅ les événements temps réel mettent à jour l'état des appareils
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: http:// accepté seulement pour une adresse locale
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: détection des Clients pas à jour
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: l'adresse du serveur doit être en HTTPS
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: les événements temps réel mettent à jour l'état des appareils
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: la position avance seulement pendant la lecture et ne dépasse pas la durée
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: tri : à valider, en ligne, hors ligne, puis par nom
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: texte d'avancement des téléchargements
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : téléphone, texte agrandi
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : ordinateur
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: pause et validation depuis la liste
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: toucher un morceau d'album le lit sur le téléphone choisi, pas sur un téléphone hors ligne
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: une playlist peut être téléchargée
 
-🎉 4 tests passed.
+🎉 13 tests passed.
 Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
 Building fr.nial.nialController for device (ios-release)...
-Running pod install...                                           1,967ms
+Running pod install...                                           1,386ms
 Running Xcode build...                                          
-Xcode build done.                                           82.2s
-✓ Built build/ios/iphoneos/Runner.app (55.7MB)
--rw-r--r--  1 runner  staff  23395410 Dec  1 19:38 NIAL-Controller-iOS-unsigned.ipa
+Xcode build done.                                           83.8s
+✓ Built build/ios/iphoneos/Runner.app (55.9MB)
+-rw-r--r--  1 runner  staff  23483505 Jan  1 18:31 NIAL-Controller-iOS-unsigned.ipa
