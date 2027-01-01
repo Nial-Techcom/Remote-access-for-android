@@ -1,9 +1,8 @@
 # controller-linux — success
-commit: b4cb074fe0cc52c2ae98cb15ca22c3a0bae156cf
-run: 53195023508 (tentative 1)
-date: 2027-01-01T20:28:48Z
+commit: d603fa2ead201a977c151516c3c50dcf556781a7
+run: 53200553745 (tentative 1)
+date: 2027-01-01T21:15:19Z
 
-Unpacking libwayland-bin (1.22.0-2.1build1) ...
 Selecting previously unselected package libwayland-dev:amd64.
 Preparing to unpack .../119-libwayland-dev_1.22.0-2.1build1_amd64.deb ...
 Unpacking libwayland-dev:amd64 (1.22.0-2.1build1) ...
@@ -204,7 +203,7 @@ Service restarts being deferred:
 No containers need to be restarted.
 
 User sessions running outdated binaries:
- runner @ user manager service: systemd[962]
+ runner @ user manager service: systemd[1125]
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
 
@@ -241,19 +240,19 @@ Recreating project ....
   README.md (created)
   test/widget_test.dart (created)
   nial_controller.iml (created)
-  .gitignore (created)
   linux/.gitignore (created)
-  linux/CMakeLists.txt (created)
   linux/flutter/CMakeLists.txt (created)
-  linux/runner/CMakeLists.txt (created)
-  linux/runner/main.cc (created)
-  linux/runner/my_application.cc (created)
+  linux/CMakeLists.txt (created)
   linux/runner/my_application.h (created)
+  linux/runner/main.cc (created)
+  linux/runner/CMakeLists.txt (created)
+  linux/runner/my_application.cc (created)
+  .gitignore (created)
   .idea/workspace.xml (created)
-  .idea/runConfigurations/main_dart.xml (created)
   .idea/modules.xml (created)
-  .idea/libraries/KotlinJavaRuntime.xml (created)
   .idea/libraries/Dart_SDK.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/runConfigurations/main_dart.xml (created)
 Wrote 16 files.
 
 All done!
@@ -379,6 +378,7 @@ Try `flutter pub outdated` for more information.
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: tri : à valider, en ligne, hors ligne, puis par nom
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: texte d'avancement des téléchargements
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone
+✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone, texte agrandi
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : téléphone, texte agrandi
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : ordinateur
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: recherche de mise à jour du serveur depuis le menu
@@ -386,13 +386,13 @@ Try `flutter pub outdated` for more information.
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: toucher un morceau d'album le lit sur le téléphone choisi, pas sur un téléphone hors ligne
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: une playlist peut être téléchargée
 
-🎉 14 tests passed.
+🎉 15 tests passed.
 
 Building Linux application...                                   
 ✓ Built build/linux/x64/release/bundle/nial_controller
 dpkg-deb: building package 'nial-controller' in '/home/runner/work/_temp/NIAL-Controller-Linux.deb'.
  new Debian package, version 2.0.
- size 7866898 bytes: control archive=348 bytes.
+ size 7866588 bytes: control archive=346 bytes.
      341 bytes,     9 lines      control
  Package: nial-controller
  Version: 0.0.0-ci
