@@ -1,7 +1,7 @@
 # controller-ios — success
-commit: b4cb074fe0cc52c2ae98cb15ca22c3a0bae156cf
-run: 53195023508 (tentative 1)
-date: 2027-01-01T20:30:03Z
+commit: d603fa2ead201a977c151516c3c50dcf556781a7
+run: 53200553745 (tentative 1)
+date: 2027-01-01T21:16:04Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 11 months ago) • 2025-01-31 16:07:18 -0500
@@ -166,6 +166,7 @@ Try `flutter pub outdated` for more information.
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: tri : à valider, en ligne, hors ligne, puis par nom
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: texte d'avancement des téléchargements
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone, texte agrandi
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : téléphone, texte agrandi
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : ordinateur
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: recherche de mise à jour du serveur depuis le menu
@@ -173,11 +174,11 @@ Try `flutter pub outdated` for more information.
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: toucher un morceau d'album le lit sur le téléphone choisi, pas sur un téléphone hors ligne
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: une playlist peut être téléchargée
 
-🎉 14 tests passed.
+🎉 15 tests passed.
 Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
 Building fr.nial.nialController for device (ios-release)...
-Running pod install...                                           1,685ms
+Running pod install...                                           2,031ms
 Running Xcode build...                                          
-Xcode build done.                                           86.6s
+Xcode build done.                                           76.7s
 ✓ Built build/ios/iphoneos/Runner.app (56.0MB)
--rw-r--r--  1 runner  staff  23486939 Jan  1 20:30 NIAL-Controller-iOS-unsigned.ipa
+-rw-r--r--  1 runner  staff  23486560 Jan  1 21:16 NIAL-Controller-iOS-unsigned.ipa
