@@ -1,7 +1,7 @@
 # controller-android — success
-commit: b4cb074fe0cc52c2ae98cb15ca22c3a0bae156cf
-run: 53195023508 (tentative 1)
-date: 2027-01-01T20:31:26Z
+commit: d603fa2ead201a977c151516c3c50dcf556781a7
+run: 53200553745 (tentative 1)
+date: 2027-01-01T21:17:10Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 11 months ago) • 2025-01-31 16:07:18 -0500
@@ -138,6 +138,51 @@ Downloading packages...
 Changed 52 dependencies!
 40 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
+Resolving dependencies...
+Downloading packages...
+  async 2.11.0 (2.13.1 available)
+  boolean_selector 2.1.1 (2.1.2 available)
+  characters 1.3.0 (1.4.1 available)
+  clock 1.1.1 (1.1.3 available)
+  collection 1.19.0 (1.19.1 available)
+  fake_async 1.3.1 (1.3.3 available)
+  ffi 2.1.3 (2.2.0 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_secure_storage 9.2.4 (11.2.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.3 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.1.1 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  js 0.6.7 (0.7.2 available)
+  leak_tracker 10.0.7 (11.0.2 available)
+  leak_tracker_flutter_testing 3.0.8 (3.0.10 available)
+  leak_tracker_testing 3.0.1 (3.0.2 available)
+  lints 5.1.1 (6.1.0 available)
+  matcher 0.12.16+1 (0.12.20 available)
+  material_color_utilities 0.11.1 (0.13.1 available)
+  meta 1.15.0 (1.19.0 available)
+  path 1.9.0 (1.9.1 available)
+  path_provider 2.1.5 (2.1.7 available)
+  path_provider_android 2.2.17 (2.3.2 available)
+  path_provider_foundation 2.4.1 (2.6.1 available)
+  path_provider_linux 2.2.1 (2.2.3 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  platform 3.1.6 (3.2.0 available)
+  source_span 1.10.0 (1.10.2 available)
+  stack_trace 1.12.0 (1.12.2 available)
+  stream_channel 2.1.2 (2.1.4 available)
+  string_scanner 1.3.0 (1.4.1 available)
+  term_glyph 1.2.1 (1.2.2 available)
+  test_api 0.7.3 (0.7.16 available)
+  vector_math 2.1.4 (2.4.4 available)
+  vm_service 14.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.10.1 (6.4.0 available)
+Got dependencies!
+40 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
 
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: http:// accepté seulement pour une adresse locale
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: détection des Clients pas à jour
@@ -147,6 +192,7 @@ Try `flutter pub outdated` for more information.
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: tri : à valider, en ligne, hors ligne, puis par nom
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/realtime_test.dart: texte d'avancement des téléchargements
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone
+✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone, texte agrandi
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : téléphone, texte agrandi
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : ordinateur
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: recherche de mise à jour du serveur depuis le menu
@@ -154,7 +200,7 @@ Try `flutter pub outdated` for more information.
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: toucher un morceau d'album le lit sur le téléphone choisi, pas sur un téléphone hors ligne
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: une playlist peut être téléchargée
 
-🎉 14 tests passed.
+🎉 15 tests passed.
 
 Running Gradle task 'assembleRelease'...                        
 Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
@@ -166,5 +212,5 @@ Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-to
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
 Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 7576 bytes (99.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Caught exception: Already watching path: /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/android
-Running Gradle task 'assembleRelease'...                          205.6s
+Running Gradle task 'assembleRelease'...                          185.8s
 ✓ Built build/app/outputs/flutter-apk/app-release.apk (48.8MB)
