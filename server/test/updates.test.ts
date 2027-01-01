@@ -86,10 +86,11 @@ describe('mises a jour', () => {
 
   it('serveur de mises a jour en panne, reponse invalide ou desactive : message clair, rien ne casse', async () => {
     const s = await setup();
-    s.st.status = 500; expect((await api(h, 'POST', '/api/updates/check', { token: s.user })).status).toBe(502);
+    s.st.status = 500; expect((await api(h, 'POST', '/api/updates/check', { token: s.user })).status).toBe(424);
     s.st.status = 429; expect((await api(h, 'POST', '/api/updates/check', { token: s.user })).status).toBe(429);
-    s.st.status = 503; expect((await api(h, 'PUT', '/api/updates/alerts', { token: s.admin, body: { email: 'a@b.fr' } })).body.error).toContain('e-mail');
-    s.st.status = 200; s.st.latest = '<b>1</b>'; expect((await api(h, 'POST', '/api/updates/check', { token: s.user })).status).toBe(502);
+    s.st.status = 503; expect((await api(h, 'PUT', '/api/updates/alerts', { token: s.admin, body: { email: 'a@b.fr' } })).body.error).toContain('Aucun serveur mail');
+    s.st.status = 424; expect((await api(h, 'PUT', '/api/updates/alerts', { token: s.admin, body: { email: 'a@b.fr' } })).body.error).toContain('confirmation');
+    s.st.status = 200; s.st.latest = '<b>1</b>'; expect((await api(h, 'POST', '/api/updates/check', { token: s.user })).status).toBe(424);
     await h.stop();
     const off = await setup('');
     expect((await api(h, 'POST', '/api/updates/check', { token: off.user })).status).toBe(409); expect(off.calls).toHaveLength(0);

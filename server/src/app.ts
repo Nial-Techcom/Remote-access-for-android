@@ -96,10 +96,13 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     }
   });
 
+  // Cloudflare remplace le corps des reponses 502 par sa propre page : l'utilisateur ne verrait jamais la raison. 424 passe tel quel.
+  const visible = (status: number) => (status === 502 ? 424 : status);
   app.setErrorHandler((err: unknown, req, reply) => {
-    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message });
+    if ((err instanceof HttpError || err instanceof NavidromeError) && err.status === 502) req.log.warn({ reason: err.message }, 'service externe en erreur');
+    if (err instanceof HttpError) return reply.code(visible(err.status)).send({ error: err.message });
     if (err instanceof ZodError) return reply.code(400).send({ error: 'Requete invalide', details: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`) });
-    if (err instanceof NavidromeError) return reply.code(err.status).send({ error: err.message });
+    if (err instanceof NavidromeError) return reply.code(visible(err.status)).send({ error: err.message });
     const e = err as { statusCode?: number; code?: string; message?: string };
     if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ error: e.statusCode === 429 ? 'Trop de requetes' : 'Requete invalide' });
     req.log.error({ err }, 'erreur interne');

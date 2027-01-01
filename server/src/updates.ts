@@ -107,9 +107,13 @@ export class UpdateService {
     let res: Response;
     try {
       res = await (this.o.fetchImpl ?? fetch)(`${this.o.serverUrl}/api/v1/control/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20_000) });
-    } catch { throw new HttpError(502, 'Serveur de mises a jour injoignable'); }
+    } catch (e) {
+      const c = (e as { cause?: { code?: string }; name?: string });
+      throw new HttpError(502, `Serveur de mises a jour injoignable depuis ce serveur (${c.cause?.code ?? c.name ?? 'erreur reseau'})`);
+    }
     if (res.status === 429) throw new HttpError(429, 'Trop de demandes, reessayez plus tard');
-    if (action === 'subscribe' && (res.status === 503 || res.status === 502)) throw new HttpError(502, "Le serveur de mises a jour ne peut pas envoyer d'e-mail pour le moment");
+    if (action === 'subscribe' && res.status === 503) throw new HttpError(502, "Aucun serveur mail n'est configure sur le serveur de licences (onglet E-mails)");
+    if (action === 'subscribe' && (res.status === 424 || res.status === 502)) throw new HttpError(502, "Le serveur de licences n'a pas pu envoyer l'e-mail de confirmation : testez l'envoi dans son onglet E-mails");
     const data = res.ok ? await res.json().catch(() => null) as Record<string, unknown> | null : null;
     if (!data) throw new HttpError(502, `Le serveur de mises a jour a repondu une erreur (${res.status})`);
     return data;

@@ -3,6 +3,8 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+### Corrige
+- Derriere Cloudflare, les pannes d'un service externe (mises a jour, Navidrome) affichaient « Erreur 502 » sans explication : la raison est maintenant visible.
 
 ## [0.1.6] - 2027-01-01
 ### Ajoute
