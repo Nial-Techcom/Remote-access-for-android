@@ -1,11 +1,11 @@
 # ci-server — success
-commit: 76758c4d0f1c283d5039945e9c564679468dcf25
-run: 53193670775 (tentative 1)
-date: 2027-01-01T20:16:33Z
+commit: b4cb074fe0cc52c2ae98cb15ca22c3a0bae156cf
+run: 53195023587 (tentative 1)
+date: 2027-01-01T20:27:41Z
 
 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
 
-added 224 packages, and audited 225 packages in 2s
+added 224 packages, and audited 225 packages in 3s
 
 77 packages are looking for funding
   run `npm fund` for details
@@ -17,58 +17,62 @@ To address all issues, run:
 
 Run `npm audit` for details.
 
-> nial-control-server@0.1.5 typecheck
+> nial-control-server@0.1.6 typecheck
 > tsc -p tsconfig.json --noEmit
 
 
-> nial-control-server@0.1.5 lint
+> nial-control-server@0.1.6 lint
 > eslint src
 
 
-> nial-control-server@0.1.5 test
+> nial-control-server@0.1.6 test
 > vitest run
 
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/home/runner/work/Remote-access-for-android/Remote-access-for-android/server[39m
 
-(node:2401) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2394) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2227) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2395) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/streams.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 545[2mms[22m[39m
-(node:2430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ [32m✓[39m test/streams.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 644[2mms[22m[39m
+(node:2256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/devices.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1600[2mms[22m[39m
-(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ [32m✓[39m test/devices.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1784[2mms[22m[39m
+(node:2269) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/updates.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1167[2mms[22m[39m
- [32m✓[39m test/config.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 24[2mms[22m[39m
-(node:2462) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ [32m✓[39m test/updates.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1310[2mms[22m[39m
+   [32m✓[39m mises a jour [2m(6)[22m
+     [33m[2m✓[22m[39m ne transmet que la version tant que les alertes ne sont pas activees[33m 314[2mms[22m[39m
+ [32m✓[39m test/config.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+(node:2290) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/ui.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 300[2mms[22m[39m
- [32m✓[39m test/auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1018[2mms[22m[39m
- [32m✓[39m test/vectors.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
-(node:2482) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ [32m✓[39m test/ui.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 322[2mms[22m[39m
+ [32m✓[39m test/auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1093[2mms[22m[39m
+ [32m✓[39m test/vectors.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+(node:2310) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2489) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2317) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m test/db.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 30[2mms[22m[39m
- [32m✓[39m test/cli.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 295[2mms[22m[39m
- [32m✓[39m test/security.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 3673[2mms[22m[39m
+ [32m✓[39m test/db.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m test/cli.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 325[2mms[22m[39m
+   [32m✓[39m CLI : sauvegarde [2m(1)[22m
+     [33m[2m✓[22m[39m produit une copie valide meme avec un nom de fichier hostile[33m 323[2mms[22m[39m
+ [32m✓[39m test/security.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 4120[2mms[22m[39m
    [32m✓[39m limitation de debit (valeurs de production) [2m(2)[22m
-     [33m[2m✓[22m[39m bloque la force brute sur /login (429 apres 10 requetes par minute)[33m 316[2mms[22m[39m
+     [33m[2m✓[22m[39m bloque la force brute sur /login (429 apres 10 requetes par minute)[33m 321[2mms[22m[39m
    [32m✓[39m constat NC-002 : un Controller dont la session est revoquee continue de recevoir des evenements [2m(3)[22m
-     [33m[2m✓[22m[39m ne diffuse plus rien a un utilisateur supprime ou a qui l'acces a ete retire[33m 442[2mms[22m[39m
+     [33m[2m✓[22m[39m ne diffuse plus rien a un utilisateur supprime ou a qui l'acces a ete retire[33m 444[2mms[22m[39m
    [32m✓[39m constat NC-003 : les liens de flux signes ne doivent pas etre ecrits dans les journaux [2m(1)[22m
-     [33m[2m✓[22m[39m masque le jeton dans l'URL journalisee[33m 326[2mms[22m[39m
+     [33m[2m✓[22m[39m masque le jeton dans l'URL journalisee[33m 338[2mms[22m[39m
    [32m✓[39m constat NC-004 : croissance non bornee (file de commandes, tables de sessions) [2m(2)[22m
-     [33m[2m✓[22m[39m limite le nombre de commandes en attente par appareil hors ligne[33m 582[2mms[22m[39m
+     [33m[2m✓[22m[39m limite le nombre de commandes en attente par appareil hors ligne[33m 709[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
 [2m      Tests [22m [1m[32m92 passed[39m[22m[90m (92)[39m
-[2m   Start at [22m 20:16:28
-[2m   Duration [22m 4.24s[2m (tests 80%, import 15%, transform 5%)[22m
+[2m   Start at [22m 20:27:36
+[2m   Duration [22m 4.72s[2m (tests 81%, import 13%, transform 6%)[22m
 
 found 0 vulnerabilities
