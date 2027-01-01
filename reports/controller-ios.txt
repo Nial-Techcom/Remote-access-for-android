@@ -1,7 +1,7 @@
 # controller-ios — success
-commit: 2e664938943f41dafbd5f229473c50b855a1a7fb
-run: 53187956944 (tentative 1)
-date: 2027-01-01T19:30:31Z
+commit: 76758c4d0f1c283d5039945e9c564679468dcf25
+run: 53193670856 (tentative 1)
+date: 2027-01-01T20:18:45Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 11 months ago) • 2025-01-31 16:07:18 -0500
@@ -168,15 +168,16 @@ Try `flutter pub outdated` for more information.
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : téléphone, texte agrandi
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : ordinateur
+✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: recherche de mise à jour du serveur depuis le menu
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: pause et validation depuis la liste
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: toucher un morceau d'album le lit sur le téléphone choisi, pas sur un téléphone hors ligne
 ✅ /Users/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: une playlist peut être téléchargée
 
-🎉 13 tests passed.
+🎉 14 tests passed.
 Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
 Building fr.nial.nialController for device (ios-release)...
-Running pod install...                                           1,103ms
+Running pod install...                                           1,678ms
 Running Xcode build...                                          
-Xcode build done.                                           55.3s
-✓ Built build/ios/iphoneos/Runner.app (55.9MB)
--rw-r--r--  1 runner  staff  23483506 Jan  1 19:30 NIAL-Controller-iOS-unsigned.ipa
+Xcode build done.                                           77.6s
+✓ Built build/ios/iphoneos/Runner.app (56.0MB)
+-rw-r--r--  1 runner  staff  23486937 Jan  1 20:18 NIAL-Controller-iOS-unsigned.ipa
