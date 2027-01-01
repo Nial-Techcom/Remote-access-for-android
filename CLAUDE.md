@@ -16,14 +16,14 @@ Dépôt : `Nial-Techcom/Remote-access-for-android`. Langue des échanges et de l
 | `server/` | Node 22, TypeScript, Fastify 5, `node:sqlite`, argon2id, zod, ws, vitest. Page web d'admin (`/`). |
 | `apps/android-client/` | Client Android (Kotlin, Media3, OkHttp). |
 | `apps/ios-client/` | Client iOS (Swift, XcodeGen). |
-| `apps/controller/` | Controller Flutter 3.27.4 : Android, iOS, Windows (.exe Inno Setup), Linux (.deb). Dossiers de plateforme générés en CI par `tool/prepare-platform.sh`. |
+| `apps/controller/` | Controller Flutter 3.27.4 : Android, iOS, Windows (.exe Inno Setup), Linux (.deb). Couleurs dans `lib/theme.dart` (reprises dans `server/src/ui.ts`), composants communs dans `lib/widgets.dart`. Dossiers de plateforme générés en CI par `tool/prepare-platform.sh`. |
 | `scripts/` | `install.sh`, `update.sh`, `setup.sh` (assistant interactif, ufw, `--verbose`), `package-release.sh`, `test-update-cycle.sh` (29 contrôles). |
 | `deploy/` | `nial.env.example`, unités systemd, Caddyfile. |
 | `docs/` | `protocole/` (protocole v1 + `vecteurs.json`), `releases/`, `audit/`, `TEST-APPAREILS.md`, `apps/INSTALLATION-APPS.md`. |
 | `INSTALLATION.md`, `UPDATE.md`, `CHANGELOG.md`, `SECURITY.md` | Docs à tenir à jour à chaque version. |
 
 ## Commandes
-- Serveur : `cd server && npm ci && npm run typecheck && npm run lint && npm test` (85 tests) ; `npm audit --omit=dev --audit-level=high` doit être propre (la CI l'exige).
+- Serveur : `cd server && npm ci && npm run typecheck && npm run lint && npm test` (86 tests) ; `npm audit --omit=dev --audit-level=high` doit être propre (la CI l'exige).
 - Scripts : `shellcheck scripts/*.sh` ; `bash scripts/test-update-cycle.sh`.
 - Controller : `cd apps/controller && tool/prepare-platform.sh <android|ios|linux|windows> && flutter pub get && flutter test`.
 - Les apps se compilent **uniquement en CI GitHub Actions** (pas de SDK en local).
@@ -49,5 +49,6 @@ Dépôt : `Nial-Techcom/Remote-access-for-android`. Langue des échanges et de l
 - Windows : Git Bash transforme `/DNom=…` → `MSYS2_ARG_CONV_EXCL='*'` dans la CI.
 
 ## État et reste à faire
+- Interface refaite (Controller et page web), comptes et journal dans la page web : sur `main`, pas encore publié en release.
 - Fait : serveur (auth, appareils, protocole signé Ed25519, liens de flux, relais, UI web), Clients Android/iOS, Controller 4 plateformes, install/update/rollback, `setup.sh`, audit serveur corrigé.
 - À faire : régler le domaine public (Cloudflare 521) ; tests sur de vrais appareils (`docs/TEST-APPAREILS.md`, aucun fait) ; **partage/contrôle d'écran** (étape 9) ; changement de sortie Bluetooth à distance ; signature des apps (Android en clé debug, iOS non signé) ; audit de sécurité des apps (MobSF, manifeste) ; critères v1.0.0 ; outils d'audit indépendants (OSV, Semgrep/CodeQL, ZAP, testssl, nmap).

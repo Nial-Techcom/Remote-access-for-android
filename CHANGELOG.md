@@ -3,7 +3,17 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+### Securite
+- Mise a jour de `ws` (8.23.4) : quatre failles de deni de service dans les WebSocket (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525). Le serveur est concerne : mise a jour conseillee.
+### Modifie
+- Controller : nouvelle interface (telephone et ordinateur) : cartes avec pochette et lecture/pause directe, page de lecture avec grande pochette et position qui avance, bibliotheque en grille.
+- Page web d'administration : nouvelle presentation, memes couleurs que le Controller.
+### Corrige
+- Controller : les erreurs de validation et de revocation d'un appareil sont affichees ; un telephone hors ligne n'est plus propose pour la lecture (l'ordre expirait sans rien dire).
+- Controller : « Supprimer les telechargements » etait inaccessible, car l'autorisation ne pouvait pas etre donnee.
 ### Ajoute
+- Controller : lecture d'un album ou d'un titre (en flux), lecture a partir d'un morceau, artistes dans la recherche, renommage d'un telephone, autorisations par telephone (administrateur).
+- Page web : gestion des comptes, journal d'audit, renommage d'un telephone, formulaire « Mot de passe oublie » pour utiliser un jeton de reinitialisation.
 - `scripts/setup.sh` (joint aux releases sous le nom `nial-setup.sh`) : assistant interactif qui pose les questions, écrit la configuration, installe, crée l'administrateur et vérifie le démarrage. Option `--verbose`, et pare-feu ufw facultatif (entrant fermé sauf serveur et SSH depuis le réseau local, sortant libre, retour automatique sans confirmation).
 ### Documentation
 - INSTALLATION.md : exemple complet (Clients en local, Controllers par le domaine) et pièges connus (`HOST=0.0.0.0` dans un LXC sans IPv6, `TRUSTED_PROXIES` invalide).

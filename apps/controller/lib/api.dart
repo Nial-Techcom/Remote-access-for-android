@@ -187,8 +187,16 @@ class Api extends ChangeNotifier {
   Future<void> sendCommand(String deviceId, String type, [Map<String, dynamic>? payload]) =>
       post('/api/devices/$deviceId/commands', {'type': type, 'payload': payload ?? {}});
 
-  Future<void> sendPlaylist(String deviceId, String playlistId, String mode) =>
-      post('/api/devices/$deviceId/playlists/$playlistId/send', {'mode': mode, 'play': true});
+  Future<void> sendPlaylist(String deviceId, String playlistId, String mode, {int startIndex = 0}) =>
+      post('/api/devices/$deviceId/playlists/$playlistId/send', {'mode': mode, 'play': true, 'startIndex': startIndex});
+
+  /// Lit en flux une liste de morceaux (album, résultat de recherche). Le protocole accepte 2000 morceaux au plus.
+  Future<void> playTracks(String deviceId, List<String> trackIds, {int startIndex = 0}) =>
+      sendCommand(deviceId, 'playback.play', {'trackIds': trackIds, 'startIndex': startIndex, 'mode': 'stream'});
+
+  /// Renomme un appareil ou modifie ses autorisations (administrateur seulement pour ces dernières).
+  Future<void> updateDevice(String id, {String? name, List<String>? caps}) =>
+      patch('/api/devices/$id', {if (name != null) 'name': name, if (caps != null) 'caps': caps});
 
   // ---- bibliothèque (Navidrome via le serveur, jamais en direct) ----
   Future<List<Map<String, dynamic>>> _list(String path, String key) async {

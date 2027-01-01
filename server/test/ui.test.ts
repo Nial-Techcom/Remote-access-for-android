@@ -37,6 +37,15 @@ describe('page web d\'administration', () => {
     expect(js).not.toMatch(/localStorage|sessionStorage|document\.cookie/);   // jetons gardes en memoire seulement
   });
 
+  it('chaque element utilise par le script existe dans la page', async () => {
+    const html = await (await fetch(h.base + '/')).text();
+    const js = await (await fetch(h.base + '/ui/app.js')).text();
+    const ids = new Set([...js.matchAll(/\$\('([A-Za-z-]+)'\)/g)].map((m) => m[1]!));
+    expect(ids.size).toBeGreaterThan(20);
+    for (const id of ids) expect(html, id).toContain(`id="${id}"`);
+    for (const t of ['devices', 'users', 'audit', 'server']) { expect(html).toContain(`data-tab="${t}"`); expect(html).toContain(`id="tab-${t}"`); }
+  });
+
   it('la page ne donne acces a aucune donnee sans connexion', async () => {
     await createAdmin(h, 'admin');
     expect((await fetch(h.base + '/api/devices')).status).toBe(401);

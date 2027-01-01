@@ -61,4 +61,36 @@ void main() {
     rt.handle({'type': 'download.progress', 'deviceId': 'a', 'done': 2, 'total': 5});
     expect(rt.downloads['a']!['done'], 2);
   });
+
+  test('la position avance seulement pendant la lecture et ne dépasse pas la durée', () {
+    final rt = Realtime(Api());
+    rt.handle({'type': 'ready', 'devices': [{'id': 'a', 'name': 'Salon', 'online': true, 'state': {}}]});
+    expect(rt.positionMs('inconnu'), 0);
+    rt.handle({'type': 'device.state', 'deviceId': 'a', 'state': {'playback': {'status': 'playing', 'positionMs': 10000, 'durationMs': 60000}}});
+    final later = DateTime.now().add(const Duration(seconds: 20));
+    expect(rt.positionMs('a', now: later), closeTo(30000, 1000));
+    // Une mise à jour de la batterie ne remet pas le compteur à zéro.
+    rt.handle({'type': 'device.state', 'deviceId': 'a', 'state': {'battery': {'level': 0.5, 'charging': false}}});
+    expect(rt.positionMs('a', now: later), closeTo(30000, 1000));
+    expect(rt.positionMs('a', now: later.add(const Duration(hours: 1))), 60000);
+    rt.handle({'type': 'device.state', 'deviceId': 'a', 'state': {'playback': {'status': 'paused', 'positionMs': 12000, 'durationMs': 60000}}});
+    expect(rt.positionMs('a', now: later), 12000);
+  });
+
+  test('tri : à valider, en ligne, hors ligne, puis par nom', () {
+    final l = sortedDevices([
+      {'name': 'Zoé', 'status': 'active', 'online': false},
+      {'name': 'salon', 'status': 'active', 'online': true},
+      {'name': 'Bureau', 'status': 'active', 'online': true},
+      {'name': 'Neuf', 'status': 'pending', 'online': false},
+    ]);
+    expect(l.map((d) => d['name']), ['Neuf', 'Bureau', 'salon', 'Zoé']);
+  });
+
+  test("texte d'avancement des téléchargements", () {
+    expect(downloadText({'phase': 'preparing', 'done': 1, 'total': 5}), contains('1/5'));
+    expect(downloadText({'phase': 'error', 'error': 'Navidrome injoignable'}), contains('Navidrome injoignable'));
+    expect(downloadText({'done': 2, 'total': 5, 'failed': 1}), 'Téléchargement : 2/5, 1 en échec');
+    expect(downloadText({'done': 5, 'total': 5}), contains('terminé'));
+  });
 }

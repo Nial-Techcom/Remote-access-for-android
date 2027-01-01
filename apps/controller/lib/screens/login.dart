@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api.dart';
+import '../theme.dart';
 
 class LoginScreen extends StatefulWidget {
   final Api api;
@@ -11,13 +12,23 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final server = TextEditingController();
+  late final server = TextEditingController(text: widget.api.baseUrl ?? '');
   final user = TextEditingController();
   final pass = TextEditingController();
   bool busy = false;
+  bool hidden = true;
   String? error;
 
+  @override
+  void dispose() {
+    server.dispose();
+    user.dispose();
+    pass.dispose();
+    super.dispose();
+  }
+
   Future<void> _login() async {
+    if (busy) return;
     setState(() {
       busy = true;
       error = null;
@@ -25,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await widget.api.login(server.text, user.text.trim(), pass.text);
     } catch (e) {
-      setState(() => error = e.toString());
+      if (mounted) setState(() => error = e is ApiException ? e.message : "Serveur injoignable. Vérifiez l'adresse et le réseau.");
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -33,23 +44,42 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('NIAL CONTROL', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                TextField(controller: server, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Adresse du serveur', hintText: 'https://nial.exemple.fr ou http://192.168.1.129:8080')),
-                TextField(controller: user, autofillHints: const [AutofillHints.username], decoration: const InputDecoration(labelText: 'Identifiant')),
-                TextField(controller: pass, obscureText: true, autofillHints: const [AutofillHints.password], decoration: const InputDecoration(labelText: 'Mot de passe'), onSubmitted: (_) => _login()),
-                const SizedBox(height: 16),
-                if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-                FilledButton(onPressed: busy ? null : _login, child: busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Se connecter')),
-              ]),
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: AutofillGroup(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const Align(alignment: Alignment.centerLeft, child: Icon(Icons.speaker_group_rounded, size: 52, color: Nial.accent)),
+                  const SizedBox(height: 20),
+                  Text('NIAL Control', style: t.headlineMedium),
+                  const SizedBox(height: 6),
+                  const Text('Connectez-vous à votre serveur pour piloter vos téléphones.', style: TextStyle(color: Nial.muted)),
+                  const SizedBox(height: 28),
+                  TextField(controller: server, keyboardType: TextInputType.url, autocorrect: false, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Adresse du serveur', hintText: 'https://nial.exemple.fr', prefixIcon: Icon(Icons.dns_outlined))),
+                  const SizedBox(height: 12),
+                  TextField(controller: user, autocorrect: false, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.username], decoration: const InputDecoration(labelText: 'Identifiant', prefixIcon: Icon(Icons.person_outline))),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: pass,
+                    obscureText: hidden,
+                    autofillHints: const [AutofillHints.password],
+                    decoration: InputDecoration(
+                      labelText: 'Mot de passe',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(tooltip: hidden ? 'Afficher le mot de passe' : 'Masquer le mot de passe', icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => hidden = !hidden)),
+                    ),
+                    onSubmitted: (_) => _login(),
+                  ),
+                  const SizedBox(height: 20),
+                  if (error != null) Padding(padding: const EdgeInsets.only(bottom: 16), child: Text(error!, style: const TextStyle(color: Nial.danger))),
+                  FilledButton(onPressed: busy ? null : _login, child: busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Se connecter')),
+                ]),
+              ),
             ),
           ),
         ),

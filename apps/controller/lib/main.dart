@@ -4,6 +4,7 @@ import 'api.dart';
 import 'realtime.dart';
 import 'screens/home.dart';
 import 'screens/login.dart';
+import 'theme.dart';
 
 void main() => runApp(NialApp(api: Api()));
 
@@ -48,7 +49,7 @@ class _NialAppState extends State<NialApp> {
       title: 'NIAL Controller',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
-      darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F8CFF), brightness: Brightness.dark), useMaterial3: true),
+      darkTheme: nialTheme(),
       home: !ready
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : widget.api.loggedIn

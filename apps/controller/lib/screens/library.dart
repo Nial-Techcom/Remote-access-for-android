@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../realtime.dart';
+import '../theme.dart';
+import '../widgets.dart';
 
-Widget cover(Api api, String? id, {double size = 48}) {
-  if (id == null || id.isEmpty) return SizedBox(width: size, height: size, child: const Icon(Icons.music_note));
-  return Image.network(api.coverUrl(id), headers: api.imageHeaders, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => SizedBox(width: size, height: size, child: const Icon(Icons.music_note)));
-}
+typedef Json = Map<String, dynamic>;
 
-/// Bibliothèque Navidrome (via le serveur NIAL) : playlists, artistes, recherche. Les playlists s'envoient à un appareil.
+List<Json> _maps(dynamic l) => (l as List? ?? []).map((e) => Json.from(e as Map)).toList();
+
+void _open(BuildContext c, Widget page) => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => page));
+
+/// Bibliothèque Navidrome (via le serveur NIAL) : playlists, artistes, recherche.
 class LibraryScreen extends StatelessWidget {
   final Api api;
   final Realtime rt;
@@ -22,24 +25,22 @@ class LibraryScreen extends StatelessWidget {
         const TabBar(tabs: [Tab(text: 'Playlists'), Tab(text: 'Artistes'), Tab(text: 'Recherche')]),
         Expanded(
           child: TabBarView(children: [
-            _AsyncList(
+            Loader<List<Json>>(
               load: api.playlists,
-              builder: (c, p) => ListTile(
-                leading: cover(api, p['coverId'] as String?),
-                title: Text(p['name'] as String),
-                subtitle: Text('${p['songCount']} titres'),
-                onTap: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => PlaylistPage(api: api, rt: rt, id: p['id'] as String, name: p['name'] as String))),
-              ),
+              builder: (c, l, reload) => l.isEmpty
+                  ? Message(icon: Icons.queue_music_rounded, title: 'Aucune playlist', text: 'Créez des playlists dans Navidrome : elles apparaîtront ici.', action: OutlinedButton(onPressed: reload, child: const Text('Actualiser')))
+                  : RefreshIndicator(onRefresh: reload, child: _CoverGrid(api: api, items: l, subtitle: (p) => plural(p['songCount'] as num? ?? 0, 'titre'), icon: Icons.queue_music_rounded, onTap: (p) => _open(c, TracksPage.playlist(api: api, rt: rt, item: p)))),
             ),
-            _AsyncList(
+            Loader<List<Json>>(
               load: api.artists,
-              builder: (c, a) => ListTile(
-                leading: cover(api, a['coverId'] as String?),
-                title: Text(a['name'] as String),
-                onTap: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => ArtistPage(api: api, id: a['id'] as String, name: a['name'] as String))),
-              ),
+              builder: (c, l, reload) => l.isEmpty
+                  ? const Message(icon: Icons.person_rounded, title: 'Aucun artiste', text: 'La bibliothèque Navidrome est vide.')
+                  : RefreshIndicator(
+                      onRefresh: reload,
+                      child: ListView.builder(padding: const EdgeInsets.symmetric(vertical: 8), itemCount: l.length, itemBuilder: (c, i) => _artistTile(c, api, rt, l[i])),
+                    ),
             ),
-            _Search(api: api),
+            _Search(api: api, rt: rt),
           ]),
         ),
       ]),
@@ -47,148 +48,124 @@ class LibraryScreen extends StatelessWidget {
   }
 }
 
-class _AsyncList extends StatefulWidget {
-  final Future<List<Map<String, dynamic>>> Function() load;
-  final Widget Function(BuildContext, Map<String, dynamic>) builder;
-  const _AsyncList({required this.load, required this.builder});
+Widget _artistTile(BuildContext c, Api api, Realtime rt, Json a) => ListTile(
+      leading: Cover(api: api, id: a['coverId'] as String?, radius: 24, icon: Icons.person_rounded),
+      title: Text('${a['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: a['albumCount'] is num ? Text(plural(a['albumCount'] as num, 'album')) : null,
+      onTap: () => _open(c, ArtistPage(api: api, rt: rt, id: a['id'] as String, name: '${a['name']}')),
+    );
 
-  @override
-  State<_AsyncList> createState() => _AsyncListState();
-}
-
-class _AsyncListState extends State<_AsyncList> with AutomaticKeepAliveClientMixin {
-  late Future<List<Map<String, dynamic>>> f = widget.load();
-
-  @override
-  bool get wantKeepAlive => true;
+class _CoverGrid extends StatelessWidget {
+  final Api api;
+  final List<Json> items;
+  final String Function(Json) subtitle;
+  final IconData icon;
+  final void Function(Json) onTap;
+  const _CoverGrid({required this.api, required this.items, required this.subtitle, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: f,
-      builder: (c, s) {
-        if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-        if (s.hasError) {
-          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('${s.error}'), TextButton(onPressed: () => setState(() => f = widget.load()), child: const Text('Réessayer'))]));
-        }
-        final l = s.data!;
-        if (l.isEmpty) return const Center(child: Text('Vide'));
-        return RefreshIndicator(
-          onRefresh: () async => setState(() => f = widget.load()),
-          child: ListView.builder(itemCount: l.length, itemBuilder: (c, i) => widget.builder(c, l[i])),
-        );
-      },
-    );
+    final t = Theme.of(context).textTheme;
+    return LayoutBuilder(builder: (context, box) {
+      const gap = 16.0, pad = 16.0;
+      final cols = ((box.maxWidth - 2 * pad + gap) / (180 + gap)).ceil().clamp(2, 12);
+      final w = (box.maxWidth - 2 * pad - gap * (cols - 1)) / cols;
+      return GridView.builder(
+        padding: const EdgeInsets.fromLTRB(pad, 16, pad, 24),
+        physics: const AlwaysScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 18, crossAxisSpacing: gap, mainAxisExtent: w + 8 + MediaQuery.textScalerOf(context).scale(46)),
+        itemCount: items.length,
+        itemBuilder: (c, i) {
+          final it = items[i];
+          return InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => onTap(it),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: w, height: w, child: Cover(api: api, id: it['coverId'] as String?, size: null, radius: 14, icon: icon)),
+              const SizedBox(height: 8),
+              Text('${it['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleSmall),
+              Text(subtitle(it), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
+            ]),
+          );
+        },
+      );
+    });
   }
 }
 
-class PlaylistPage extends StatelessWidget {
+class ArtistPage extends StatelessWidget {
   final Api api;
   final Realtime rt;
   final String id;
   final String name;
-  const PlaylistPage({super.key, required this.api, required this.rt, required this.id, required this.name});
-
-  Future<void> _send(BuildContext context) async {
-    final devices = rt.list.where((d) => d['status'] == 'active').toList();
-    if (devices.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aucun appareil actif')));
-      return;
-    }
-    String? deviceId = devices.first['id'] as String;
-    String mode = 'stream';
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, set) => AlertDialog(
-          title: const Text('Envoyer vers un appareil'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButton<String>(
-              isExpanded: true,
-              value: deviceId,
-              items: [for (final d in devices) DropdownMenuItem(value: d['id'] as String, child: Text('${d['name']}${d['online'] == true ? '' : ' (hors ligne)'}'))],
-              onChanged: (v) => set(() => deviceId = v),
-            ),
-            DropdownButton<String>(
-              isExpanded: true,
-              value: mode,
-              items: const [
-                DropdownMenuItem(value: 'stream', child: Text('Flux (streaming)')),
-                DropdownMenuItem(value: 'download', child: Text('Téléchargement (hors ligne)')),
-                DropdownMenuItem(value: 'hybrid', child: Text('Hybride')),
-              ],
-              onChanged: (v) => set(() => mode = v ?? 'stream'),
-            ),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annuler')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Envoyer')),
-          ],
-        ),
-      ),
-    );
-    if (ok != true || deviceId == null || !context.mounted) return;
-    try {
-      await api.sendPlaylist(deviceId!, id, mode);
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Envoyé')));
-    } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-    }
-  }
+  const ArtistPage({super.key, required this.api, required this.rt, required this.id, required this.name});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(name)),
-      floatingActionButton: FloatingActionButton.extended(onPressed: () => _send(context), icon: const Icon(Icons.send), label: const Text('Envoyer')),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: api.playlist(id),
-        builder: (c, s) {
-          if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (s.hasError) return Center(child: Text('${s.error}'));
-          final songs = (s.data!['songs'] as List? ?? []).cast<Map>();
-          return ListView.builder(itemCount: songs.length, itemBuilder: (c, i) => _songTile(api, Map<String, dynamic>.from(songs[i])));
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(name)),
+        body: Loader<Json>(
+          load: () => api.artist(id),
+          builder: (c, a, _) {
+            final albums = _maps(a['albums']);
+            if (albums.isEmpty) return const Message(icon: Icons.album_rounded, title: 'Aucun album');
+            return _CoverGrid(api: api, items: albums, subtitle: (x) => '${x['year'] ?? 'Album'}', icon: Icons.album_rounded, onTap: (x) => _open(c, TracksPage.album(api: api, rt: rt, item: x)));
+          },
+        ),
+      );
 }
 
-Widget _songTile(Api api, Map<String, dynamic> s) => ListTile(
-      leading: cover(api, s['coverId'] as String?, size: 40),
-      title: Text(s['title'] as String? ?? ''),
-      subtitle: Text('${s['artist'] ?? ''} · ${s['album'] ?? ''}'),
-      dense: true,
-    );
-
-class ArtistPage extends StatelessWidget {
+/// Morceaux d'une playlist ou d'un album. Toucher un morceau lance la lecture à partir de celui-ci.
+class TracksPage extends StatelessWidget {
   final Api api;
-  final String id;
-  final String name;
-  const ArtistPage({super.key, required this.api, required this.id, required this.name});
+  final Realtime rt;
+  final Json item;
+  final bool isPlaylist;
+  const TracksPage.playlist({super.key, required this.api, required this.rt, required this.item}) : isPlaylist = true;
+  const TracksPage.album({super.key, required this.api, required this.rt, required this.item}) : isPlaylist = false;
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final id = item['id'] as String;
+    final name = '${item['name']}';
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: api.artist(id),
-        builder: (c, s) {
-          if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (s.hasError) return Center(child: Text('${s.error}'));
-          final albums = (s.data!['albums'] as List? ?? []).cast<Map>();
-          return ListView.builder(
-            itemCount: albums.length,
-            itemBuilder: (c, i) {
-              final a = Map<String, dynamic>.from(albums[i]);
-              return ListTile(
-                leading: cover(api, a['coverId'] as String?),
-                title: Text(a['name'] as String),
-                subtitle: Text('${a['year'] ?? ''}'),
-                onTap: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => AlbumPage(api: api, id: a['id'] as String, name: a['name'] as String))),
-              );
-            },
+      appBar: AppBar(),
+      body: Loader<Json>(
+        load: () => isPlaylist ? api.playlist(id) : api.album(id),
+        builder: (context, data, _) {
+          final songs = _maps(data['songs']);
+          final secs = songs.fold<num>(0, (s, x) => s + ((x['durationSec'] as num?) ?? 0));
+          void play(int i) => playOnDevice(context, api, rt, title: i == 0 ? name : '${songs[i]['title']}', songs: songs, startIndex: i, playlistId: isPlaylist ? id : null);
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: ListView.builder(
+                padding: const EdgeInsets.only(bottom: 24),
+                itemCount: songs.length + 1,
+                itemBuilder: (context, i) {
+                  if (i > 0) return SongTile(api: api, song: songs[i - 1], onTap: () => play(i - 1));
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Row(children: [
+                        Cover(api: api, id: (data['coverId'] ?? item['coverId']) as String?, size: 128, radius: 16, icon: isPlaylist ? Icons.queue_music_rounded : Icons.album_rounded),
+                        const SizedBox(width: 18),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(name, maxLines: 3, overflow: TextOverflow.ellipsis, style: t.headlineSmall),
+                            const SizedBox(height: 6),
+                            if (!isPlaylist && '${data['artist'] ?? ''}'.isNotEmpty) Text('${data['artist']}', style: t.bodyMedium),
+                            Text('${plural(songs.length, 'titre')}, ${(secs / 60).ceil()} min', style: t.bodySmall),
+                          ]),
+                        ),
+                      ]),
+                      const SizedBox(height: 18),
+                      FilledButton.icon(onPressed: songs.isEmpty ? null : () => play(0), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Lire sur un téléphone')),
+                    ]),
+                  );
+                },
+              ),
+            ),
           );
         },
       ),
@@ -196,23 +173,111 @@ class ArtistPage extends StatelessWidget {
   }
 }
 
-class AlbumPage extends StatelessWidget {
+class SongTile extends StatelessWidget {
   final Api api;
-  final String id;
-  final String name;
-  const AlbumPage({super.key, required this.api, required this.id, required this.name});
+  final Json song;
+  final VoidCallback onTap;
+  const SongTile({super.key, required this.api, required this.song, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: Cover(api: api, id: song['coverId'] as String?, size: 44, radius: 8),
+        title: Text('${song['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text([song['artist'], song['album']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+        trailing: Text(formatMs(((song['durationSec'] as num?) ?? 0) * 1000), style: Theme.of(context).textTheme.bodySmall),
+        onTap: onTap,
+      );
+}
+
+/// Choix du téléphone et, pour une playlist, du mode. Le téléchargement n'existe que pour les playlists
+/// (le serveur prépare un manifeste par playlist) : un album ou un titre est lu en flux.
+Future<void> playOnDevice(BuildContext context, Api api, Realtime rt, {required String title, required List<Json> songs, int startIndex = 0, String? playlistId}) async {
+  final choice = await showModalBottomSheet<(String, String)>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _DeviceSheet(api: api, rt: rt, title: title, canDownload: playlistId != null),
+  );
+  if (choice == null || !context.mounted) return;
+  final (deviceId, mode) = choice;
+  final name = rt.devices[deviceId]?['name'] ?? 'le téléphone';
+  await attempt(
+    context,
+    () => playlistId != null
+        ? api.sendPlaylist(deviceId, playlistId, mode, startIndex: startIndex)
+        : api.playTracks(deviceId, songs.map((s) => s['id'] as String).toList(), startIndex: startIndex),
+    done: mode == 'stream' ? 'Lecture envoyée à $name' : 'Téléchargement en préparation pour $name',
+  );
+}
+
+class _DeviceSheet extends StatefulWidget {
+  final Api api;
+  final Realtime rt;
+  final String title;
+  final bool canDownload;
+  const _DeviceSheet({required this.api, required this.rt, required this.title, required this.canDownload});
+
+  @override
+  State<_DeviceSheet> createState() => _DeviceSheetState();
+}
+
+class _DeviceSheetState extends State<_DeviceSheet> {
+  String mode = 'stream';
+  static const _help = {
+    'stream': 'Lu depuis le serveur, sans rien stocker.',
+    'hybrid': 'Lecture immédiate, et téléchargement en parallèle.',
+    'download': 'Téléchargé, puis lu sans réseau.',
+  };
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(name)),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: api.album(id),
-        builder: (c, s) {
-          if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (s.hasError) return Center(child: Text('${s.error}'));
-          final songs = (s.data!['songs'] as List? ?? []).cast<Map>();
-          return ListView.builder(itemCount: songs.length, itemBuilder: (c, i) => _songTile(api, Map<String, dynamic>.from(songs[i])));
+    final t = Theme.of(context).textTheme;
+    return SafeArea(
+      child: ListenableBuilder(
+        listenable: widget.rt,
+        builder: (context, _) {
+          final devices = sortedDevices(widget.rt.list.where((d) => d['status'] == 'active'));
+          return SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Text('Lire « ${widget.title} » sur…', maxLines: 2, overflow: TextOverflow.ellipsis, style: t.titleLarge),
+              ),
+              if (widget.canDownload)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: 'stream', label: Text('Flux')),
+                        ButtonSegment(value: 'hybrid', label: Text('Hybride')),
+                        ButtonSegment(value: 'download', label: Text('Hors ligne')),
+                      ],
+                      selected: {mode},
+                      onSelectionChanged: (s) => setState(() => mode = s.first),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(_help[mode]!, style: t.bodySmall),
+                  ]),
+                ),
+              if (devices.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text('Aucun téléphone validé. Ajoutez-en un depuis l\'onglet Téléphones.')),
+              for (final d in devices)
+                Builder(builder: (context) {
+                  final online = d['online'] == true;
+                  final allowed = (d['caps'] as List?)?.contains('music.send') ?? false;
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    enabled: online && allowed,
+                    leading: const Icon(Icons.phone_android_rounded),
+                    title: Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: online && !allowed ? const Text("L'envoi de musique n'est pas autorisé") : StatusLabel(online: online),
+                    trailing: online && allowed ? const Icon(Icons.play_arrow_rounded, color: Nial.accent) : null,
+                    onTap: () => Navigator.pop(context, (d['id'] as String, mode)),
+                  );
+                }),
+            ]),
+          );
         },
       ),
     );
@@ -221,49 +286,55 @@ class AlbumPage extends StatelessWidget {
 
 class _Search extends StatefulWidget {
   final Api api;
-  const _Search({required this.api});
+  final Realtime rt;
+  const _Search({required this.api, required this.rt});
 
   @override
   State<_Search> createState() => _SearchState();
 }
 
-class _SearchState extends State<_Search> {
-  final q = TextEditingController();
-  Future<Map<String, dynamic>>? f;
+class _SearchState extends State<_Search> with AutomaticKeepAliveClientMixin {
+  String q = '';
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final api = widget.api, rt = widget.rt;
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: TextField(
-          controller: q,
           textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Titre, album, artiste'),
-          onSubmitted: (v) {
-            if (v.trim().isNotEmpty) setState(() => f = widget.api.search(v.trim()));
-          },
+          decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Titre, album ou artiste'),
+          onSubmitted: (v) => setState(() => q = v.trim()),
         ),
       ),
       Expanded(
-        child: f == null
-            ? const SizedBox()
-            : FutureBuilder<Map<String, dynamic>>(
-                future: f,
-                builder: (c, s) {
-                  if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-                  if (s.hasError) return Center(child: Text('${s.error}'));
-                  final songs = (s.data!['songs'] as List? ?? []).cast<Map>();
-                  final albums = (s.data!['albums'] as List? ?? []).cast<Map>();
-                  return ListView(children: [
+        child: q.isEmpty
+            ? const Message(icon: Icons.search_rounded, title: 'Que voulez-vous écouter ?')
+            : Loader<Json>(
+                key: ValueKey(q),
+                load: () => api.search(q),
+                builder: (c, r, _) {
+                  final artists = _maps(r['artists']), albums = _maps(r['albums']), songs = _maps(r['songs']);
+                  if (artists.isEmpty && albums.isEmpty && songs.isEmpty) return Message(icon: Icons.search_off_rounded, title: 'Aucun résultat pour « $q »', text: 'Essayez un autre mot ou une orthographe plus courte.');
+                  Widget head(String s) => Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 4), child: Text(s, style: Theme.of(c).textTheme.titleMedium));
+                  return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+                    if (artists.isNotEmpty) head('Artistes'),
+                    for (final a in artists) _artistTile(c, api, rt, a),
+                    if (albums.isNotEmpty) head('Albums'),
                     for (final a in albums)
                       ListTile(
-                        leading: cover(widget.api, a['coverId'] as String?),
-                        title: Text(a['name'] as String),
-                        subtitle: Text('Album · ${a['artist'] ?? ''}'),
-                        onTap: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => AlbumPage(api: widget.api, id: a['id'] as String, name: a['name'] as String))),
+                        leading: Cover(api: api, id: a['coverId'] as String?, icon: Icons.album_rounded),
+                        title: Text('${a['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text('${a['artist'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        onTap: () => _open(c, TracksPage.album(api: api, rt: rt, item: a)),
                       ),
-                    for (final s in songs) _songTile(widget.api, Map<String, dynamic>.from(s)),
+                    if (songs.isNotEmpty) head('Titres'),
+                    for (final s in songs) SongTile(api: api, song: s, onTap: () => playOnDevice(c, api, rt, title: '${s['title']}', songs: [s])),
                   ]);
                 },
               ),

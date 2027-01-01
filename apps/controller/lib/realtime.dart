@@ -14,7 +14,7 @@ class Realtime extends ChangeNotifier {
 
   final Map<String, Map<String, dynamic>> devices = {};
   final Map<String, Map<String, dynamic>> downloads = {};
-  final Map<String, DateTime> updatedAt = {};
+  final Map<String, DateTime> _positionAt = {};
   bool connected = false;
   String? lastError;
 
@@ -26,6 +26,19 @@ class Realtime extends ChangeNotifier {
   final _rnd = Random();
 
   List<Map<String, dynamic>> get list => devices.values.toList();
+
+  /// Position estimée : dernière position reçue, avancée du temps écoulé si l'appareil est en ligne et joue.
+  int positionMs(String id, {DateTime? now}) {
+    final d = devices[id];
+    final pb = (d?['state'] as Map?)?['playback'] as Map?;
+    var p = (pb?['positionMs'] as num?)?.toInt() ?? 0;
+    final at = _positionAt[id];
+    if (at != null && d?['online'] == true && pb?['status'] == 'playing') {
+      p += (now ?? DateTime.now()).difference(at).inMilliseconds;
+    }
+    final dur = (pb?['durationMs'] as num?)?.toInt() ?? 0;
+    return dur > 0 ? min(p, dur) : p;
+  }
 
   void start() {
     if (!_stopped) return;
@@ -41,6 +54,8 @@ class Realtime extends ChangeNotifier {
     _ch = null;
     connected = false;
     devices.clear();
+    downloads.clear();
+    _positionAt.clear();
     notifyListeners();
   }
 
@@ -117,6 +132,7 @@ class Realtime extends ChangeNotifier {
         connected = true;
         _attempt = 0;
         lastError = null;
+        _positionAt.clear();
         devices
           ..clear()
           ..addEntries((m['devices'] as List).map((e) {
@@ -139,7 +155,7 @@ class Realtime extends ChangeNotifier {
           final cur = Map<String, dynamic>.from(devices[id]!['state'] as Map? ?? {});
           cur.addAll(Map<String, dynamic>.from(m['state'] as Map));
           devices[id]!['state'] = cur;
-          updatedAt[id] = DateTime.now();
+          if ((m['state'] as Map)['playback'] != null) _positionAt[id] = DateTime.now();
         }
         break;
       case 'device.revoked':
@@ -157,6 +173,32 @@ class Realtime extends ChangeNotifier {
     stop();
     super.dispose();
   }
+}
+
+/// Ordre d'affichage : à valider, puis en ligne, puis hors ligne ; par nom dans chaque groupe.
+List<Map<String, dynamic>> sortedDevices(Iterable<Map<String, dynamic>> devices) {
+  int rank(Map<String, dynamic> d) => d['status'] == 'pending' ? 0 : d['online'] == true ? 1 : 2;
+  return devices.toList()
+    ..sort((a, b) {
+      final r = rank(a) - rank(b);
+      return r != 0 ? r : '${a['name']}'.toLowerCase().compareTo('${b['name']}'.toLowerCase());
+    });
+}
+
+/// Texte d'avancement : préparation côté serveur (`phase`), puis téléchargement sur le téléphone.
+String downloadText(Map<String, dynamic> m) {
+  final done = m['done'] ?? 0, total = m['total'] ?? 0;
+  switch (m['phase']) {
+    case 'preparing':
+      return 'Préparation de la playlist : $done/$total';
+    case 'sent':
+      return 'Playlist envoyée, le téléchargement va commencer';
+    case 'error':
+      return 'Téléchargement impossible : ${m['error'] ?? 'erreur inconnue'}';
+  }
+  final failed = (m['failed'] as num?) ?? 0;
+  final fail = failed > 0 ? ', $failed en échec' : '';
+  return total is num && total > 0 && done == total ? 'Téléchargement terminé : $total morceaux' : 'Téléchargement : $done/$total$fail';
 }
 
 /// Compare deux versions « 1.2.3 » : négatif si a < b.

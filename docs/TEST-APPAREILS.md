@@ -31,11 +31,12 @@ Quand vous me renvoyez un échec : **numéro du test, ce que vous voyez, les lig
 | # | Test | Résultat attendu |
 |---|---|---|
 | B1 | Controller → Bibliothèque : les playlists Navidrome apparaissent avec leurs pochettes | Liste affichée (sinon `/api/status` : `navidrome: false`) |
-| B2 | Ouvrir une playlist → **Envoyer** → « Test 1 » + **Flux** | Le morceau démarre sur le téléphone ; titre et artiste visibles dans Appareils |
+| B2 | Ouvrir une playlist → **Lire sur un téléphone** → **Flux**, puis « Test 1 » | Le morceau démarre sur le téléphone ; titre et artiste visibles dans Téléphones |
 | B3 | Pause / lecture / suivant / précédent depuis le Controller | Réaction en moins d'une seconde |
 | B4 | Curseur de volume ; curseur de position | Volume et position changent sur le téléphone |
 | B5 | Laisser jouer 15 minutes (au-delà de la durée d'un lien de flux, 10 min) | La lecture ne s'interrompt pas : les liens sont renouvelés |
 | B6 | Écran verrouillé 5 minutes pendant la lecture | La lecture continue ; le Controller garde la main |
+| B7 | Ouvrir un album (Artistes ou Recherche) et toucher le 3e morceau → « Test 1 » | La lecture commence au 3e morceau et continue avec le suivant |
 
 ## C. Bluetooth
 
@@ -56,13 +57,13 @@ Non testable ici, et **non implémenté** : changer la sortie depuis le Controll
 | D3 | Renvoyer la même playlist | Aucun nouveau téléchargement (pas de doublon) |
 | D4 | Pendant un téléchargement long, couper puis rallumer le Wi-Fi | Le téléchargement reprend là où il s'était arrêté, sans échec final |
 | D5 | Mode **Hybride** : jouer en ligne, puis couper le réseau | Les pistes téléchargées continuent depuis le stockage |
-| D6 | Controller : « Supprimer les téléchargements » | Stockage utilisé retombe à ~0 |
+| D6 | Controller (administrateur) : page du téléphone, activer « Gérer les téléchargements », puis menu **⋮** → « Supprimer les téléchargements » | Stockage utilisé retombe à ~0 |
 
 ## E. Sécurité (à faire absolument)
 
 | # | Test | Résultat attendu |
 |---|---|---|
-| E1 | Controller : **Révoquer l'appareil** pendant qu'il joue | Il se déconnecte immédiatement, la musique s'arrête, l'application se remet à « Non associé » ; journal : `appareil révoqué : données effacées` |
+| E1 | Controller : menu **⋮** → **Révoquer** pendant qu'il joue | Il se déconnecte immédiatement, la musique s'arrête, l'application se remet à « Non associé » ; journal : `appareil révoqué : données effacées` |
 | E2 | Réessayer de se connecter avec l'ancien téléphone | Impossible : il faut une nouvelle association |
 | E3 | Se déconnecter du Controller, se reconnecter | Il faut ressaisir le mot de passe ; l'ancien jeton ne marche plus |
 | E4 | Changer l'heure du Client de +10 minutes (heure manuelle) | Connexion refusée (« Authentification refusée… vérifiez l'heure ») : normal, c'est la protection anti-rejeu |
@@ -80,4 +81,4 @@ Non testable ici, et **non implémenté** : changer la sortie depuis le Controll
 
 ## Ce qui n'existe pas encore (ne pas tester)
 
-Partage et contrôle d'écran, changement de sortie Bluetooth à distance, gestion des utilisateurs dans l'interface.
+Partage et contrôle d'écran, changement de sortie Bluetooth à distance. La gestion des comptes se fait dans la page web du serveur, pas dans le Controller.

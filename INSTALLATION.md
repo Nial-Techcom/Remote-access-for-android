@@ -256,7 +256,7 @@ Pour le domaine : DNS Cloudflare vers ton IP publique, port 443 de la box rediri
 
 ### Étape 8 — Tester une lecture
 
-Dans le Controller → onglet **Bibliothèque** → ouvre une playlist → **Envoyer** → choisis le téléphone et le mode **Flux** → le morceau doit démarrer sur le téléphone. Reviens dans **Appareils** → touche le téléphone : pause, volume, suivant, et la sortie audio (Bluetooth si connecté) s'affichent.
+Dans le Controller → onglet **Bibliothèque** → ouvre une playlist → **Lire sur un téléphone** → choisis le mode **Flux** puis le téléphone → le morceau doit démarrer sur le téléphone. Reviens dans **Téléphones** → touche le téléphone : pause, volume, suivant, et la sortie audio (Bluetooth si connecté) s'affichent.
 Teste ensuite **Téléchargement** (mode hors ligne) : coupe le Wi-Fi du téléphone, la musique doit continuer à jouer depuis le stockage.
 
 ### Si ça ne marche pas
