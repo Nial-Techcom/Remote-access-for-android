@@ -21,7 +21,7 @@ Future<void> show(WidgetTester t, Widget w, Size size, {double text = 1}) async 
 
 void main() {
   // Un débordement de mise en page fait échouer le test.
-  for (final (name, size, text) in [('petit téléphone', const Size(320, 640), 1.0), ('téléphone, texte agrandi', const Size(390, 844), 1.5), ('ordinateur', const Size(1280, 800), 1.0)]) {
+  for (final (name, size, text) in [('petit téléphone', const Size(320, 640), 1.0), ('petit téléphone, texte agrandi', const Size(320, 640), 1.5), ('téléphone, texte agrandi', const Size(390, 844), 1.5), ('ordinateur', const Size(1280, 800), 1.0)]) {
     testWidgets('tous les écrans tiennent : $name', (t) async {
       final (api, rt) = await FakeServer().connect();
       await show(t, LoginScreen(api: api), size, text: text);

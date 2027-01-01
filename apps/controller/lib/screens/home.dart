@@ -220,14 +220,18 @@ class DeviceCard extends StatelessWidget {
     final bat = st['battery'] as Map?;
     final playing = online && pb['status'] == 'playing';
     final canControl = online && ((device['caps'] as List?)?.contains('music.control') ?? false) && pb['title'] != null;
+    // Petit écran et texte agrandi : le nom passe avant l'icône.
+    final tight = MediaQuery.sizeOf(context).width < 360 && MediaQuery.textScalerOf(context).scale(10) > 12;
     return Panel(
       padding: const EdgeInsets.all(14),
       onTap: pending ? null : () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => DevicePage(api: api, rt: rt, deviceId: id))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Row(children: [
-            Cover(api: api, id: pb['coverId'] as String?, size: 68, icon: pending ? Icons.phonelink_setup_rounded : Icons.phone_android_rounded),
-            const SizedBox(width: 14),
+            if (!(pending && tight)) ...[
+              Cover(api: api, id: pb['coverId'] as String?, size: 68, icon: pending ? Icons.phonelink_setup_rounded : Icons.phone_android_rounded),
+              const SizedBox(width: 14),
+            ],
             Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(device['name'] as String? ?? 'Téléphone', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleMedium),
@@ -261,7 +265,7 @@ class DeviceCard extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(children: [
-          StatusLabel(online: online, pending: pending),
+          Flexible(child: StatusLabel(online: online, pending: pending)),
           if (bat != null) ...[const SizedBox(width: 14), Info(batteryIcon(bat), batteryText(bat))],
           if (out != null) ...[const SizedBox(width: 14), Expanded(child: Info(outputIcon(out), '${out['name']}'))],
         ]),
