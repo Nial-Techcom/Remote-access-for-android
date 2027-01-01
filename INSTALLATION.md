@@ -74,7 +74,7 @@ less nial-setup.sh      # lisez-le : il s'exécute en root (q pour quitter)
 bash nial-setup.sh
 ```
 
-(Dès la release suivant la 0.1.4, il est aussi joint aux fichiers de la release : `.../releases/latest/download/nial-setup.sh`.)
+(Depuis la 0.1.5, il est aussi joint aux fichiers de la release : `.../releases/download/v0.1.5/nial-setup.sh`.)
 
 L'assistant te pose les questions (mode d'accès : réseau local, domaine avec reverse proxy distant ou local ; IP du conteneur ; IP de Zoraxy ; Navidrome ; compte administrateur), refuse les valeurs qui feraient planter le serveur (`0.0.0.0` dans un LXC, `XXX`…), télécharge la release en vérifiant sa somme SHA-256, écrit `nial.env` et `navidrome.pass` avec les bons droits, crée l'administrateur, démarre le service et vérifie qu'il répond. Il peut aussi installer **ufw** et fermer tous les ports entrants, sauf le port du serveur (depuis ton réseau local et/ou depuis Zoraxy) et, si tu le veux, SSH. **Le conteneur garde l'accès à Internet** : seul le trafic entrant est filtré. Les règles sont appliquées en dernier, avec 40 secondes pour confirmer : sans réponse « o », elles sont retirées, pour ne pas te bloquer dehors. Dans un conteneur non privilégié, le noyau peut refuser ufw/iptables : l'assistant le détecte et te renvoie vers le pare-feu de Proxmox (CT → Pare-feu). Si NIAL CONTROL est déjà installé, il remplace seulement la configuration (ancienne copie gardée en `nial.env.bak.*`). Option `--version X.Y.Z` pour une version précise.
 
@@ -83,7 +83,7 @@ L'assistant te pose les questions (mode d'accès : réseau local, domaine avec r
 Remplacez `0.1.1` par la version voulue (voir [`CHANGELOG.md`](CHANGELOG.md) et [`docs/releases/`](docs/releases/README.md)).
 
 ```bash
-VERSION=0.1.4
+VERSION=0.1.5
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 cd /root && mkdir -p nial-install && cd nial-install
 curl -fsSLO $BASE/nial-control-server-$VERSION.tar.gz
@@ -196,7 +196,7 @@ Les APK/IPA sont dans la release GitHub, à côté de `SHA256SUMS`. Comptez 5 mi
 Sur un ordinateur (ou dans Termux) :
 
 ```bash
-VERSION=0.1.4
+VERSION=0.1.5
 BASE=https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v$VERSION
 curl -fsSLO $BASE/SHA256SUMS
 curl -fsSLO $BASE/NIAL-Controller-Android-v$VERSION.apk

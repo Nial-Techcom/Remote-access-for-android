@@ -49,6 +49,6 @@ Dépôt : `Nial-Techcom/Remote-access-for-android`. Langue des échanges et de l
 - Windows : Git Bash transforme `/DNom=…` → `MSYS2_ARG_CONV_EXCL='*'` dans la CI.
 
 ## État et reste à faire
-- Interface refaite (Controller et page web), comptes et journal dans la page web : sur `main`, pas encore publié en release.
+- Interface refaite (Controller et page web), comptes et journal dans la page web : publié en 0.1.5.
 - Fait : serveur (auth, appareils, protocole signé Ed25519, liens de flux, relais, UI web), Clients Android/iOS, Controller 4 plateformes, install/update/rollback, `setup.sh`, audit serveur corrigé.
 - À faire : régler le domaine public (Cloudflare 521) ; tests sur de vrais appareils (`docs/TEST-APPAREILS.md`, aucun fait) ; **partage/contrôle d'écran** (étape 9) ; changement de sortie Bluetooth à distance ; signature des apps (Android en clé debug, iOS non signé) ; audit de sécurité des apps (MobSF, manifeste) ; critères v1.0.0 ; outils d'audit indépendants (OSV, Semgrep/CodeQL, ZAP, testssl, nmap).

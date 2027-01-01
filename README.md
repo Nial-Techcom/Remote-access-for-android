@@ -2,7 +2,7 @@
 
 Plateforme personnelle auto-hébergée pour gérer plusieurs téléphones depuis un téléphone principal : commandes à distance, bibliothèque Navidrome, lecture en streaming ou hors ligne, sortie Bluetooth indépendante par téléphone, et, sur Android, visualisation et contrôle de l'écran avec consentement.
 
-**État du projet : v0.1.1 (préversion). Serveur, déploiement, audit du serveur et trois applications (Client Android, Controller Flutter, Client iOS) sont écrits et compilent sur GitHub ; ils n'ont pas encore été testés sur de vrais appareils et le partage d'écran n'existe pas encore.**
+**État du projet : v0.1.5 (préversion). Serveur, déploiement, audit du serveur et trois applications (Client Android, Controller Flutter, Client iOS) sont écrits et compilent sur GitHub ; ils n'ont pas encore été testés sur de vrais appareils et le partage d'écran n'existe pas encore.**
 
 - Applications : [docs/apps/INSTALLATION-APPS.md](docs/apps/INSTALLATION-APPS.md) · Installation du serveur : [INSTALLATION.md](INSTALLATION.md) · Mise à jour : [UPDATE.md](UPDATE.md) · Sécurité : [SECURITY.md](SECURITY.md) · Historique : [CHANGELOG.md](CHANGELOG.md)
 - Protocole : [docs/protocole/](docs/protocole/README.md) · Audit : [docs/audit/2026-11-28-audit-v0.1.1.md](docs/audit/2026-11-28-audit-v0.1.1.md)

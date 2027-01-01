@@ -3,6 +3,8 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+
+## [0.1.5] - 2027-01-01
 ### Securite
 - Mise a jour de `ws` (8.23.4) : quatre failles de deni de service dans les WebSocket (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525). Le serveur est concerne : mise a jour conseillee.
 ### Modifie
