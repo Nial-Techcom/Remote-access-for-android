@@ -42,6 +42,11 @@ JS
 tb() { echo "$T/rel/$1/nial-control-server-$1.tar.gz"; }
 sm() { echo "$T/rel/$1/SHA256SUMS"; }
 health() { curl -fsS --max-time 3 2>/dev/null "http://127.0.0.1:$PORT/api/health" | grep -q '"status":"ok"'; }
+# refuse <libelle> <motif attendu> <commande...> : la commande doit echouer, et pour la bonne raison.
+refuse() {
+  local label="$1" why="$2" o; shift 2
+  if o="$("$@" 2>&1)"; then ko "$label (acceptee)"; elif grep -q "$why" <<<"$o"; then ok "$label"; else ko "$label (autre motif : $(tail -n1 <<<"$o"))"; fi
+}
 users() { ( load_env; "$NODE" --no-warnings "$NIAL_ROOT/current/dist/cli.js" list-users 2>/dev/null ); }
 
 echo "== Construction des releases de test"
@@ -57,12 +62,14 @@ check "le service (utilisateur nial) peut traverser /opt/nial-control et lire la
 svc start x 2>/dev/null || true; sleep 3
 check "sans mot de passe Navidrome : le serveur refuse de demarrer avec une erreur de configuration explicite" '! health && grep -q "Configuration invalide" "$NIAL_BACKUPS/server.log"'
 svc stop x || true
-sed -i "s#^PORT=.*#PORT=$PORT#" "$NIAL_ETC/nial.env"; echo "mot-de-passe-navidrome-test" > "$NIAL_ETC/navidrome.pass"
+sed -i -e "s#^PORT=.*#PORT=$PORT#" -e "s#^UPDATE_SERVER_URL=.*#UPDATE_SERVER_URL=#" "$NIAL_ETC/nial.env"; echo "mot-de-passe-navidrome-test" > "$NIAL_ETC/navidrome.pass"
 ( load_env; printf 'un-mot-de-passe-solide-123\n' | "$NODE" --no-warnings "$NIAL_ROOT/current/dist/cli.js" create-admin alice >/dev/null )
 svc start x; for _ in $(seq 1 30); do health && break; sleep 1; done
 [ -f "$NIAL_BACKUPS/server.log" ] && ! health && tail -5 "$NIAL_BACKUPS/server.log"
 check "serveur 0.1.0 repond sur /api/health" health
 check "administrateur cree" 'users | grep -q "^alice"'
+
+check "mise a jour depuis la page web activee a l'installation" 'grep -q "\"state\":\"ready\"" "$NIAL_ROOT/update-status"'
 
 echo "== Mise a jour 0.1.0 -> 0.1.1"
 "$NIAL_ROOT/current/scripts/update.sh" --tarball "$(tb 0.1.1)" --sums "$(sm 0.1.1)" --yes >/dev/null
@@ -75,17 +82,42 @@ echo "== Archive alteree"
 cp "$(tb 0.1.1)" "$T/alteree.tar.gz"; mkdir -p "$T/alt"; cp "$(tb 0.1.1)" "$T/alt/nial-control-server-0.1.9.tar.gz"
 printf 'x' >> "$T/alt/nial-control-server-0.1.9.tar.gz"
 echo "$(sha256sum "$(tb 0.1.1)" | cut -d' ' -f1)  nial-control-server-0.1.9.tar.gz" > "$T/alt/SHA256SUMS"
-if "$NIAL_ROOT/current/scripts/update.sh" --tarball "$T/alt/nial-control-server-0.1.9.tar.gz" --sums "$T/alt/SHA256SUMS" --yes >/dev/null 2>&1; then ko "une archive alteree a ete acceptee"; else ok "archive alteree refusee (SHA-256)"; fi
+refuse "archive alteree refusee (SHA-256)" "SHA-256 INCORRECTE" "$NIAL_ROOT/current/scripts/update.sh" --tarball "$T/alt/nial-control-server-0.1.9.tar.gz" --sums "$T/alt/SHA256SUMS" --yes
 check "rien n'a change apres le refus" '[ "$(current_version)" = 0.1.1 ] && health && [ ! -d "$NIAL_ROOT/releases/0.1.9" ]'
+
+echo "== Demande depuis la page web"
+refuse "--only-newer refuse une version plus ancienne" "plus ancienne que" "$NIAL_ROOT/current/scripts/update.sh" --tarball "$(tb 0.1.0)" --sums "$(sm 0.1.0)" --yes --only-newer
+# curl factice : sert la release de test a la place de GitHub, pour jouer la vraie chaine web-update.sh -> update.sh
+build 0.1.3; mkdir -p "$T/bin"; REAL_CURL="$(command -v curl)"
+cat > "$T/bin/curl" <<SH
+#!/usr/bin/env bash
+url=""; out=""; prev=""
+for a in "\$@"; do [ "\$prev" = -o ] && out="\$a"; case "\$a" in https://*) url="\$a" ;; esac; prev="\$a"; done
+case "\$url" in
+  https://api.github.com/repos/Nial-Techcom/Remote-access-for-android/releases/latest) echo '  "tag_name": "v0.1.3",' ;;
+  https://github.com/Nial-Techcom/Remote-access-for-android/releases/download/v0.1.3/*) cp "$T/rel/0.1.3/\${url##*/}" "\$out" ;;
+  https://*) exit 22 ;;
+  *) exec "$REAL_CURL" "\$@" ;;
+esac
+SH
+chmod +x "$T/bin/curl"; touch "$NIAL_DATA/update-request"
+if PATH="$T/bin:$PATH" "$NIAL_ROOT/current/scripts/web-update.sh" >/dev/null 2>&1; then ok "web-update.sh termine"; else ko "web-update.sh a echoue"; fi
+check "0.1.3 en service, demande consommee, etat ok" '[ "$(current_version)" = 0.1.3 ] && health && [ ! -e "$NIAL_DATA/update-request" ] && grep -q "\"state\":\"ok\"" "$NIAL_ROOT/update-status"'
+refuse "rien a installer : refuse" "deja installee" env PATH="$T/bin:$PATH" "$NIAL_ROOT/current/scripts/web-update.sh"
+check "echec signale a la page, service intact" 'grep -q "\"state\":\"failed\"" "$NIAL_ROOT/update-status" && health'
+"$NIAL_ROOT/current/scripts/update.sh" --rollback --yes >/dev/null
+for _ in $(seq 1 30); do health && break; sleep 1; done
+check "retour a 0.1.1" '[ "$(current_version)" = 0.1.1 ] && health'
+echo 0.1.0 > "$NIAL_ROOT/previous"; echo "$NIAL_BACKUPS/pre-update-0.1.0-to-0.1.1.db" > "$NIAL_ROOT/previous.backup"   # pour la suite du test
 
 echo "== Archive aux chemins dangereux"
 mkdir -p "$T/evil/x" "$T/evil2"; echo pwn > "$T/evil/x/f"
 ( cd "$T/evil" && tar --transform='s#^x/#../#' -czf "$T/evil2/nial-control-server-0.1.8.tar.gz" x/f 2>/dev/null )
 ( cd "$T/evil2" && sha256sum nial-control-server-0.1.8.tar.gz > SHA256SUMS )
-if "$NIAL_ROOT/current/scripts/update.sh" --tarball "$T/evil2/nial-control-server-0.1.8.tar.gz" --sums "$T/evil2/SHA256SUMS" --yes >/dev/null 2>&1; then ko "archive a chemins dangereux acceptee"; else ok "archive a chemins dangereux refusee"; fi
+refuse "archive a chemins dangereux refusee" "chemins dangereux" "$NIAL_ROOT/current/scripts/update.sh" --tarball "$T/evil2/nial-control-server-0.1.8.tar.gz" --sums "$T/evil2/SHA256SUMS" --yes
 
 echo "== Version defectueuse : retour arriere automatique"
-if "$NIAL_ROOT/current/scripts/update.sh" --tarball "$(tb 0.1.2)" --sums "$(sm 0.1.2)" --yes >/dev/null 2>&1; then ko "la version defectueuse a ete conservee"; else ok "mise a jour defectueuse annulee"; fi
+refuse "mise a jour defectueuse annulee" "Mise a jour vers 0.1.2 annulee" "$NIAL_ROOT/current/scripts/update.sh" --tarball "$(tb 0.1.2)" --sums "$(sm 0.1.2)" --yes
 for _ in $(seq 1 30); do health && break; sleep 1; done
 check "0.1.1 de nouveau en service" '[ "$(current_version)" = 0.1.1 ] && health'
 check "base restauree (marqueur de la version defectueuse absent)" '( load_env; "$NODE" --no-warnings -e "const {DatabaseSync}=require(\"node:sqlite\");const d=new DatabaseSync(process.argv[1],{readOnly:true});process.exit(d.prepare(\"SELECT COUNT(*) n FROM audit WHERE action=?\").get(\"MARQUEUR_VERSION_DEFECTUEUSE\").n===0?0:1)" "$DATA_DIR/nial.db" )'

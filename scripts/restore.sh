@@ -34,7 +34,7 @@ mkdir -p "$NIAL_BACKUPS"; chmod 700 "$NIAL_BACKUPS"
 if [ -f "$DATA_DIR_/nial.db" ]; then cp -p "$DATA_DIR_/nial.db" "$NIAL_BACKUPS/avant-restauration-$(date -u +%Y%m%dT%H%M%SZ).db"; fi
 rm -f "$DATA_DIR_"/nial.db-wal "$DATA_DIR_"/nial.db-shm
 install -m 600 "$WORK/x/data/nial.db" "$DATA_DIR_/nial.db"
-for f in server-signing.key stream-secrets; do [ -f "$WORK/x/data/$f" ] && install -m 600 "$WORK/x/data/$f" "$DATA_DIR_/$f"; done
+for f in server-signing.key stream-secrets updates.json; do [ -f "$WORK/x/data/$f" ] && install -m 600 "$WORK/x/data/$f" "$DATA_DIR_/$f"; done
 chown_nial "$DATA_DIR_"
 svc start "$NIAL_SERVICE"
 # Les fichiers de /etc ne sont jamais ecrases automatiquement : on les depose a cote pour comparaison manuelle.

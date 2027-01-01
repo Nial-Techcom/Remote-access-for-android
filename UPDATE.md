@@ -17,6 +17,24 @@ sudo /opt/nial-control/current/scripts/update.sh --rollback           # revient 
 
 Avant de lancer : lisez le [`CHANGELOG.md`](CHANGELOG.md) et la fiche de la version dans [`docs/releases/`](docs/releases/README.md) (changements incompatibles, migrations de base de données, mise à jour simultanée des applications).
 
+## Depuis la page web et alertes par e-mail
+
+Page web du serveur, en administrateur, onglet **Paramètres** :
+
+- **Vérifier les mises à jour** : ouvert à tous les comptes (aussi dans le menu du Controller). Si une version existe, l'administrateur reçoit l'e-mail.
+- **Alerte par e-mail** : saisissez l'adresse, puis ouvrez le lien de confirmation reçu (24 h). Un message par version.
+- **Mettre à jour maintenant** : lance la même procédure que `update.sh`.
+
+Le bouton est actif d'office sur une nouvelle installation. Sur un serveur déjà installé, une seule fois, en root :
+
+```bash
+/opt/nial-control/current/scripts/enable-web-update.sh            # --disable pour le retirer
+```
+
+Le service n'obtient aucun droit root : il dépose un fichier vide, que systemd (`nial-update.path`) détecte pour lancer `web-update.sh`. Seule la dernière release officielle, plus récente que la version en place, peut être installée.
+
+**Données transmises** au serveur NIAL (`UPDATE_SERVER_URL`) : la version installée. L'adresse e-mail et un identifiant aléatoire ne le sont que si vous activez les alertes. `UPDATE_SERVER_URL=` (vide) dans `/etc/nial-control/nial.env` désactive tout.
+
 ## Ce que fait une mise à jour
 
 1. **Verrou** : une seule mise à jour à la fois.
@@ -62,4 +80,4 @@ tar -xzf nial-control-server-X.Y.Z.tar.gz ./scripts && less scripts/update.sh
 
 ## Tester la procédure
 
-`scripts/test-update-cycle.sh` rejoue, dans un dossier temporaire et sans systemd, une installation, une mise à jour, une archive altérée, une version défectueuse (retour automatique), une sauvegarde/restauration et un retour manuel (24 vérifications).
+`scripts/test-update-cycle.sh` rejoue, dans un dossier temporaire et sans systemd, une installation, une mise à jour, une archive altérée, une version défectueuse (retour automatique), une sauvegarde/restauration et un retour manuel.

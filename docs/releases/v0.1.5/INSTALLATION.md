@@ -11,7 +11,7 @@ En root, dans le conteneur :
 curl -s http://<HOST>:8080/api/health      # {"status":"ok"} (HOST et PORT de nial.env)
 ```
 
-La version est à indiquer : les `0.x` sont publiées en préversion, et `--check` ne cherche que les versions stables. Retour arrière : `update.sh --rollback` (voir [`UPDATE.md`](../../../UPDATE.md)).
+Sans `--version`, `update.sh` installe la dernière version stable. Retour arrière : `update.sh --rollback` (voir [`UPDATE.md`](../../../UPDATE.md)).
 
 Nouvelle installation : [`INSTALLATION.md`](../../../INSTALLATION.md).
 

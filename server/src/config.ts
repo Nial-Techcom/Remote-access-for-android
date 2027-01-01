@@ -25,6 +25,8 @@ const schema = z.object({
   STREAM_BASE_URL: z.string().url().optional(),
   RELAY_ENABLED: bool,
   ALLOWED_ORIGINS: z.string().default(''),
+  UPDATE_SERVER_URL: z.union([z.literal(''), z.url({ protocol: /^https$/ })]).default('https://lcsinfra.nial-tech.com'),
+  UPDATE_STATUS_FILE: z.string().min(1).default('/opt/nial-control/update-status'),
 });
 
 export interface Config {
@@ -43,6 +45,9 @@ export interface Config {
   relayEnabled: boolean;
   allowedOrigins: string[];
   streamSecrets: string[];
+  /** Serveur qui annonce les mises a jour et envoie les e-mails. Vide : desactive. */
+  updateServerUrl: string;
+  updateStatusFile: string;
   /** Multiplicateur des limites de debit : honore UNIQUEMENT quand NODE_ENV=test. */
   rateLimitMultiplier: number;
 }
@@ -114,6 +119,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     relayEnabled: c.RELAY_ENABLED,
     allowedOrigins: c.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
     streamSecrets: loadStreamSecrets(env, c.DATA_DIR),
+    updateServerUrl: c.UPDATE_SERVER_URL.replace(/\/$/, ''),
+    updateStatusFile: c.UPDATE_STATUS_FILE,
     rateLimitMultiplier: 1,
   };
 }

@@ -39,6 +39,20 @@ void main() {
     });
   }
 
+  testWidgets('recherche de mise à jour du serveur depuis le menu', (t) async {
+    final (api, rt) = await FakeServer().connect();
+    await show(t, HomeScreen(api: api, rt: rt), const Size(320, 640));
+    await t.tap(find.byTooltip('Menu'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Mise à jour du serveur'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Version 0.1.6'), findsOneWidget);
+    expect(find.textContaining('prévenu par e-mail'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('pause et validation depuis la liste', (t) async {
     final srv = FakeServer();
     final (api, rt) = await srv.connect();

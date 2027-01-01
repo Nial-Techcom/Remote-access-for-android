@@ -1,0 +1,9 @@
+[Unit]
+Description=NIAL CONTROL - demande de mise a jour depuis la page web
+
+[Path]
+PathExists=/var/lib/nial-control/update-request
+Unit=nial-update.service
+
+[Install]
+WantedBy=multi-user.target

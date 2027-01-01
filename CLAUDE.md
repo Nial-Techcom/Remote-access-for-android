@@ -17,13 +17,17 @@ Dépôt : `Nial-Techcom/Remote-access-for-android`. Langue des échanges et de l
 | `apps/android-client/` | Client Android (Kotlin, Media3, OkHttp). |
 | `apps/ios-client/` | Client iOS (Swift, XcodeGen). |
 | `apps/controller/` | Controller Flutter 3.27.4 : Android, iOS, Windows (.exe Inno Setup), Linux (.deb). Couleurs dans `lib/theme.dart` (reprises dans `server/src/ui.ts`), composants communs dans `lib/widgets.dart`. Dossiers de plateforme générés en CI par `tool/prepare-platform.sh`. |
-| `scripts/` | `install.sh`, `update.sh`, `setup.sh` (assistant interactif, ufw, `--verbose`), `package-release.sh`, `test-update-cycle.sh` (29 contrôles). |
+| `scripts/` | `install.sh`, `update.sh`, `setup.sh` (assistant interactif, ufw, `--verbose`), `package-release.sh`, `test-update-cycle.sh` (36 contrôles), `enable-web-update.sh` / `web-update.sh` (bouton de mise à jour de la page web). |
 | `deploy/` | `nial.env.example`, unités systemd, Caddyfile. |
 | `docs/` | `protocole/` (protocole v1 + `vecteurs.json`), `releases/`, `audit/`, `TEST-APPAREILS.md`, `apps/INSTALLATION-APPS.md`. |
 | `INSTALLATION.md`, `UPDATE.md`, `CHANGELOG.md`, `SECURITY.md` | Docs à tenir à jour à chaque version. |
 
+## Mises à jour et e-mails
+- `server/src/updates.ts` interroge le serveur de licences (`https://lcsinfra.nial-tech.com`, dépôt privé `Nial-Techcom/Nial-Infra-licence`, `src/control.ts`), qui lit la release **Latest** sur GitHub et envoie les e-mails.
+- Serveur mail : `config/mail.env` du dépôt de licences, mot de passe dans `data/smtp.password` sur ce serveur (jamais dans Git). Voir son `docs/MAIL.md`.
+
 ## Commandes
-- Serveur : `cd server && npm ci && npm run typecheck && npm run lint && npm test` (86 tests) ; `npm audit --omit=dev --audit-level=high` doit être propre (la CI l'exige).
+- Serveur : `cd server && npm ci && npm run typecheck && npm run lint && npm test` (92 tests) ; `npm audit --omit=dev --audit-level=high` doit être propre (la CI l'exige).
 - Scripts : `shellcheck scripts/*.sh` ; `bash scripts/test-update-cycle.sh`.
 - Controller : `cd apps/controller && tool/prepare-platform.sh <android|ios|linux|windows> && flutter pub get && flutter test`.
 - Les apps se compilent **uniquement en CI GitHub Actions** (pas de SDK en local).

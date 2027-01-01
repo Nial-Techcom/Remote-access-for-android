@@ -6,6 +6,7 @@
 #   update.sh [--version X.Y.Z]            met a jour (defaut : derniere release stable)
 #   update.sh --tarball F --sums S         met a jour depuis des fichiers locaux (hors ligne, tests)
 #   update.sh --rollback                   revient a la version precedente (voir UPDATE.md pour la base de donnees)
+#   update.sh --only-newer                 refuse une version plus ancienne que celle installee
 #   update.sh --yes                        pas de confirmation interactive
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,7 +14,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 umask 027
 
-MODE=update; VERSION=""; TARBALL=""; SUMS=""; ASSUME_YES=0; ALLOW_PRE=0; NO_START=0
+MODE=update; VERSION=""; TARBALL=""; SUMS=""; ASSUME_YES=0; ALLOW_PRE=0; NO_START=0; ONLY_NEWER=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) MODE=check ;;
@@ -23,8 +24,9 @@ while [ $# -gt 0 ]; do
     --sums) SUMS="${2:-}"; shift ;;
     --yes|-y) ASSUME_YES=1 ;;
     --allow-prerelease) ALLOW_PRE=1 ;;
+    --only-newer) ONLY_NEWER=1 ;;
     --no-start) NO_START=1 ;;  # premiere installation : la configuration n'existe pas encore
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) die "Option inconnue : $1" ;;
   esac; shift
 done
@@ -108,6 +110,7 @@ fi
 if [ "${#VERSION}" -gt 0 ] && [ "$CUR" != aucune ]; then
   # refuse les retours en arriere deguises en mise a jour (utiliser --rollback)
   lowest="$(printf '%s\n%s\n' "${CUR%%-*}" "${VERSION%%-*}" | sort -V | head -n1)"
+  [ "$lowest" = "${CUR%%-*}" ] || [ "$ONLY_NEWER" = 0 ] || die "La version $VERSION est plus ancienne que $CUR : abandon."
   [ "$lowest" = "${CUR%%-*}" ] || warn "La version $VERSION est plus ANCIENNE que $CUR. Preferez --rollback (qui restaure aussi la base)."
 fi
 sha256_check "$WORK/$name" "$WORK/SHA256SUMS"
@@ -135,7 +138,7 @@ mkdir -p "$DEST"; tar -C "$DEST" -xzf "$WORK/$name" --no-same-owner
 [ -f "$DEST/dist/index.js" ] && [ -f "$DEST/package-lock.json" ] || { rm -rf "$DEST"; die "Archive incomplete"; }
 log "Installation des dependances (sans scripts d'installation)"
 ( cd "$DEST" && PATH="$NIAL_ROOT/node/bin:$PATH" npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error ) || { rm -rf "$DEST"; die "npm ci a echoue : mise a jour annulee"; }
-chmod -R a+rX "$DEST"; chown_nial "$DEST"
+chmod -R a+rX "$DEST"   # reste a root : le service lit sa version, il ne peut pas la modifier
 
 # 3. bascule + redemarrage + controle de sante, avec retour arriere automatique
 rollback_auto() {

@@ -68,15 +68,15 @@ export async function startMockNavidrome(): Promise<MockNav> {
 
 export interface Harness { ctx: AppContext; nav: MockNav; base: string; wsBase: string; dir: string; stop: () => Promise<void> }
 
-export async function startHarness(overrides: Partial<Config> = {}, extra: { logStream?: NodeJS.WritableStream } = {}): Promise<Harness> {
+export async function startHarness(overrides: Partial<Config> = {}, extra: { logStream?: NodeJS.WritableStream; updateFetch?: typeof fetch } = {}): Promise<Harness> {
   const nav = await startMockNavidrome();
   const dir = mkdtempSync(join(tmpdir(), 'nial-test-'));
   const config: Config = {
     env: 'test', host: '127.0.0.1', port: 0, publicUrl: 'https://nial.test', dataDir: dir, logLevel: 'silent', trustProxy: false, trustedProxies: ['127.0.0.1/8', '::1/128'],
     navidromeUrl: nav.url, navidromeUser: NAV_USER, navidromePassword: NAV_PASS, streamBaseUrl: 'http://stream.test', relayEnabled: true,
-    allowedOrigins: [], streamSecrets: [STREAM_SECRET], rateLimitMultiplier: 100, ...overrides,
+    allowedOrigins: [], streamSecrets: [STREAM_SECRET], updateServerUrl: '', updateStatusFile: join(dir, 'update-status'), rateLimitMultiplier: 100, ...overrides,
   };
-  const ctx = await buildApp(config, { logStream: extra.logStream });
+  const ctx = await buildApp(config, { logStream: extra.logStream, updateFetch: extra.updateFetch });
   await ctx.app.listen({ host: '127.0.0.1', port: 0 });
   const port = (ctx.app.server.address() as AddressInfo).port;
   const base = `http://127.0.0.1:${port}`;

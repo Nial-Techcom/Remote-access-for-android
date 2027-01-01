@@ -57,6 +57,24 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _checkUpdate() => attempt(context, () async {
+        final r = await widget.api.checkServerUpdate();
+        if (!mounted) return;
+        final available = r['updateAvailable'] == true;
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(available ? 'Mise à jour disponible' : 'Serveur à jour'),
+            content: Text(!available
+                ? 'Votre serveur utilise la dernière version (${r['version']}).'
+                : 'Version ${r['latest']} (votre serveur utilise la ${r['version']}).\n\n'
+                    '${r['adminNotified'] == true ? "L'administrateur est prévenu par e-mail. " : ''}'
+                    "Pour l'installer, l'administrateur ouvre la page web du serveur, puis Paramètres."),
+            actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Fermer'))],
+          ),
+        );
+      });
+
   Future<void> _logout() async {
     if (await confirm(context, title: 'Se déconnecter ?', text: 'Il faudra ressaisir votre mot de passe. La musique continue sur les téléphones.', action: 'Se déconnecter')) {
       await widget.api.logout();
@@ -81,7 +99,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 : const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Info(Icons.cloud_off_rounded, 'Reconnexion…')),
           ),
           if (tab == 0) IconButton(icon: const Icon(Icons.add_rounded), tooltip: 'Ajouter un téléphone', onPressed: _pair),
-          IconButton(icon: const Icon(Icons.logout_rounded), tooltip: 'Se déconnecter', onPressed: _logout),
+          PopupMenuButton<VoidCallback>(
+            tooltip: 'Menu',
+            onSelected: (f) => f(),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: _checkUpdate, child: const Text('Mise à jour du serveur')),
+              PopupMenuItem(value: _logout, child: const Text('Se déconnecter')),
+            ],
+          ),
           const SizedBox(width: 8),
         ],
       ),

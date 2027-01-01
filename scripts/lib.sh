@@ -7,7 +7,7 @@ NIAL_DATA="${NIAL_DATA:-/var/lib/nial-control}"
 NIAL_BACKUPS="${NIAL_BACKUPS:-/var/backups/nial-control}"
 NIAL_USER="${NIAL_USER:-nial}"
 NIAL_SERVICE="${NIAL_SERVICE:-nial-control}"
-NIAL_REPO="${NIAL_REPO:-Flunch4456/Remote-access-for-android}"
+NIAL_REPO="${NIAL_REPO:-Nial-Techcom/Remote-access-for-android}"
 NODE_VERSION="${NODE_VERSION:-22.23.4}"
 # SKIP_SYSTEMD=1 : pas de systemctl, pas de changement de proprietaire (tests, conteneurs sans systemd)
 SKIP_SYSTEMD="${SKIP_SYSTEMD:-0}"
@@ -41,13 +41,19 @@ svc() {
       fi ;;
     start)
       [ -f "$NIAL_ETC/nial.env" ] || { warn "pas de configuration : demarrage ignore"; return 1; }
-      ( load_env; cd "$NIAL_ROOT/current" && exec "$(node_bin)" --no-warnings dist/index.js >>"$NIAL_BACKUPS/server.log" 2>&1 ) &
+      ( load_env; cd "$NIAL_ROOT/current" && exec "$(node_bin)" --no-warnings dist/index.js >>"$NIAL_BACKUPS/server.log" 2>&1 9>&- ) &   # 9 : verrou d'update.sh, a ne pas transmettre au serveur
       echo $! > "$pidf" ;;
     *) log "(sans systemd) systemctl $*" ;;
   esac
 }
 
 chown_nial() { [ "$SKIP_SYSTEMD" = 1 ] || chown -R "$NIAL_USER:$NIAL_USER" "$@"; }
+
+# Etat affiche par la page web. Fichier de root, hors du dossier de donnees, lisible par le service.
+web_update_status() {
+  printf '{"state":"%s","ts":%s}\n' "$1" "$(date +%s%3N)" > "$NIAL_ROOT/update-status.new"
+  chmod 644 "$NIAL_ROOT/update-status.new"; mv -f "$NIAL_ROOT/update-status.new" "$NIAL_ROOT/update-status"
+}
 
 # Charge la configuration du serveur (sans l'exporter plus loin que ce script).
 load_env() {

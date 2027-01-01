@@ -59,6 +59,7 @@ if [ "$SKIP_SYSTEMD" != 1 ]; then
   install -m 644 "$NIAL_ROOT/current/deploy/systemd/nial-backup.timer" /etc/systemd/system/nial-backup.timer
   systemctl daemon-reload; systemctl enable nial-control.service nial-backup.timer >/dev/null
 fi
+"$NIAL_ROOT/current/scripts/enable-web-update.sh"
 cat <<MSG
 
 Installation terminee (version $(current_version)).

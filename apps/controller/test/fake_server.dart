@@ -32,6 +32,7 @@ class FakeServer {
         ('GET', '/api/library/playlists/p0') => {'id': 'p0', 'name': 'Playlist 0', 'songs': [for (var i = 0; i < 12; i++) song(i)]},
         ('GET', '/api/library/albums/al1') => {'id': 'al1', 'name': 'Un album', 'artist': 'Artiste', 'songs': [song(1), song(2)]},
         ('GET', '/api/library/artists') => {'artists': []},
+        ('POST', '/api/updates/check') => {'version': '0.1.5', 'latest': '0.1.6', 'updateAvailable': true, 'adminNotified': true},
         ('POST', _) || ('PATCH', _) => {},
         _ => null,
       };

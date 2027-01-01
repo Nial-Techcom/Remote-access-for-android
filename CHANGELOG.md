@@ -3,6 +3,16 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+### Ajoute
+- Recherche de mises a jour (deux fois par jour, ou a la demande de tout utilisateur depuis la page web et le Controller), par le serveur NIAL (`UPDATE_SERVER_URL`, vide pour desactiver).
+- Alerte par e-mail a l'administrateur quand une version est disponible : a activer dans Parametres, avec confirmation de l'adresse et desinscription en un clic.
+- Page web : bouton « Mettre a jour maintenant ». Actif d'office sur une nouvelle installation ; sur un serveur existant, lancer une fois `scripts/enable-web-update.sh` en root.
+- `update.sh --only-newer` : refuse une version plus ancienne.
+### Securite
+- Les scripts de mise a jour utilisaient l'ancien nom du depot (`Flunch4456/...`), qui ne marchait que par redirection GitHub : ils pointent sur `Nial-Techcom/...`.
+- Les fichiers du serveur installes dans `/opt/nial-control` appartiennent a root : le service ne peut plus etre le proprietaire de son propre code.
+### Corrige
+- Sans systemd, le serveur relance par `update.sh` gardait le verrou de mise a jour (« deja en cours »).
 
 ## [0.1.5] - 2027-01-01
 ### Securite

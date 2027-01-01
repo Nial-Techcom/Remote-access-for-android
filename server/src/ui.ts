@@ -46,7 +46,7 @@ export const UI_HTML = `<!doctype html>
         <button type="button" data-tab="devices">Téléphones</button>
         <button type="button" data-tab="users" class="admin">Comptes</button>
         <button type="button" data-tab="audit" class="admin">Journal</button>
-        <button type="button" data-tab="server" class="admin">Serveur</button>
+        <button type="button" data-tab="server">Paramètres</button>
       </nav>
       <div class="me"><span id="who"></span><button id="logout" type="button" class="sec">Se déconnecter</button></div>
     </div>
@@ -80,7 +80,32 @@ export const UI_HTML = `<!doctype html>
       <button id="auditMore" type="button" class="sec">Afficher plus ancien</button>
     </div>
 
-    <div id="tab-server" hidden><dl id="server"></dl></div>
+    <div id="tab-server" hidden>
+      <div class="result update">
+        <h3>Mise à jour</h3>
+        <p id="upText" role="status"></p>
+        <div class="acts">
+          <button id="upApply" type="button" hidden>Mettre à jour maintenant</button>
+          <button id="upCheck" type="button" class="sec">Vérifier les mises à jour</button>
+        </div>
+        <div id="upManual" hidden>
+          <p class="hint">Sur le serveur, en root :</p>
+          <code id="upCmd" class="cmd"></code>
+          <p id="upEnable" class="hint">Pour activer le bouton « Mettre à jour maintenant » sur cette page, lancez une fois <code id="upEnableCmd"></code></p>
+        </div>
+      </div>
+      <div id="alertBox" class="result update" hidden>
+        <h3>Alerte par e-mail</h3>
+        <p id="alertText" role="status"></p>
+        <form id="alertForm" class="inline">
+          <label>Adresse de l'administrateur <input id="alertEmail" type="email" maxlength="254" autocomplete="email" required></label>
+          <button type="submit">Activer les alertes</button>
+        </form>
+        <button id="alertOff" type="button" class="sec" hidden>Arrêter les alertes</button>
+        <p class="hint">L'adresse est transmise au serveur de mises à jour NIAL, uniquement pour envoyer ces alertes.</p>
+      </div>
+      <dl id="server"></dl>
+    </div>
   </section>
 </main>
 <script src="/ui/app.js"></script>
@@ -130,6 +155,8 @@ nav button[aria-current] { color:var(--acc); border-color:var(--acc); }
 .meta { color:var(--mut); font-size:14px; }
 .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
 .result { background:var(--card); border-radius:16px; padding:16px; margin-bottom:20px; }
+.update { max-width:640px; } .update > :first-child { margin-top:0; } .update > :last-child { margin-bottom:0; } h3 { font-size:18px; margin:0 0 8px; }
+code { overflow-wrap:anywhere; } .cmd { display:block; padding:12px; border-radius:10px; background:var(--bg); color:var(--acc); }
 .code { display:block; font:700 32px/1.3 ui-monospace, monospace; letter-spacing:.14em; color:var(--acc); overflow-wrap:anywhere; }
 .code.long { font-size:16px; letter-spacing:0; }
 dl { display:grid; grid-template-columns:auto 1fr; gap:12px 32px; background:var(--card); padding:20px; border-radius:16px; margin:0; max-width:640px; }
@@ -216,7 +243,11 @@ export const UI_JS = `
   var path = encodeURIComponent;
 
   // ---- serveur ----
+  var applying = false;
   async function loadServer() {
+    var admin = me.role === 'admin', u = await api('GET', '/api/updates');
+    if (changed('updates', u)) drawUpdates(u, admin);
+    if (!admin) return;
     var s = await api('GET', '/api/status');
     if (!changed('server', s)) return;
     var dl = $('server'); dl.textContent = '';
@@ -228,6 +259,49 @@ export const UI_JS = `
     row('Controllers connectés', s.connectedControllers);
     row('Relais audio', s.relayEnabled ? 'Activé' : 'Désactivé');
   }
+
+  function drawUpdates(u, admin) {
+    var a = u.apply, st = a && a.state, busy = st === 'requested' || st === 'running', t = $('upText');
+    // La page est servie par l'ancienne version : la recharger apres la mise a jour.
+    if (applying && st === 'ok') { applying = false; alert('Mise à jour terminée. La page va se recharger.'); location.reload(); return; }
+    t.className = u.updateAvailable ? '' : 'hint';
+    t.textContent = !u.enabled ? 'Version ' + u.version + '. La recherche de mises à jour est désactivée.'
+      : busy ? 'Mise à jour en cours. Le serveur redémarre, cela peut prendre quelques minutes.'
+      : u.updateAvailable ? 'La version ' + u.latest + ' est disponible. Ce serveur utilise la ' + u.version + '.'
+      : u.latest ? 'Ce serveur est à jour (version ' + u.version + ').' : 'Version ' + u.version + '.';
+    if (st === 'failed' && u.updateAvailable) { t.textContent += ' La dernière tentative a échoué et la version actuelle est restée en place. Détails : /var/log/nial-control-update.log'; applying = false; }
+    $('upCheck').hidden = !u.enabled || busy;
+    $('upApply').hidden = !admin || !a || !u.updateAvailable || busy;
+    $('upManual').hidden = !admin || !u.updateAvailable || busy;
+    $('alertBox').hidden = !admin || !u.enabled;
+    if (!admin) return;
+    $('upCmd').textContent = u.command;
+    $('upEnable').hidden = !!a;
+    $('upEnableCmd').textContent = u.command.replace('update.sh', 'enable-web-update.sh');
+    $('alertText').textContent = u.alerts === 'active' ? 'Un message part à ' + u.email + ' quand une nouvelle version est disponible.'
+      : u.alerts === 'pending' ? 'Un lien de confirmation a été envoyé à ' + u.email + '. Ouvrez-le dans les 24 heures pour activer les alertes.'
+      : 'Recevez un message quand une nouvelle version est disponible.';
+    $('alertForm').hidden = u.alerts === 'active';
+    $('alertOff').hidden = u.alerts === 'off';
+    if (!$('alertEmail').value) $('alertEmail').value = u.email || u.suggestedEmail || '';
+  }
+  $('upCheck').addEventListener('click', function () {
+    act(async function () {
+      var r = await api('POST', '/api/updates/check');
+      drawn.updates = null;
+      if (r.adminNotified && me.role !== 'admin') alert('La version ' + r.latest + ' est disponible. L\\'administrateur est prévenu par e-mail.');
+      else if (!r.updateAvailable) alert('Ce serveur est à jour.');
+    });
+  });
+  $('upApply').addEventListener('click', function () {
+    if (!confirm('Mettre à jour le serveur maintenant ? Il sera indisponible un court moment. Une sauvegarde est faite avant.')) return;
+    act(async function () { await api('POST', '/api/updates/apply'); applying = true; });
+  });
+  $('alertForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    act(function () { return api('PUT', '/api/updates/alerts', { email: $('alertEmail').value.trim() }); });
+  });
+  $('alertOff').addEventListener('click', function () { act(function () { return api('DELETE', '/api/updates/alerts'); }); });
 
   // ---- telephones ----
   function batteryText(b) { return 'Batterie ' + Math.round(b.level * 100) + ' %' + (b.charging ? ', en charge' : ''); }
@@ -303,6 +377,7 @@ export const UI_JS = `
     'user.create': 'Compte créé', 'user.update': 'Compte modifié', 'user.delete': 'Compte supprimé', 'user.reset_token_issued': 'Jeton de réinitialisation créé',
     'pairing.code_created': 'Code d\\'association créé', 'pairing.device_registered': 'Téléphone associé', 'device.approve': 'Téléphone validé', 'device.update': 'Téléphone modifié', 'device.revoke': 'Téléphone révoqué',
     'device.connect': 'Téléphone connecté', 'device.disconnect': 'Téléphone déconnecté', 'device.auth_failed': 'Téléphone refusé', 'user.create_admin_cli': 'Administrateur créé (ligne de commande)', 'user.reset_token_cli': 'Jeton de réinitialisation créé (ligne de commande)',
+    'update.alerts_on': 'Alertes de mise à jour activées', 'update.alerts_off': 'Alertes de mise à jour arrêtées', 'update.requested': 'Mise à jour lancée',
     'device.grant': 'Accès accordé', 'device.grant_removed': 'Accès retiré', 'relay.transfer': 'Transfert audio'
   };
   var WARN = /failed|locked|reuse/;
@@ -357,7 +432,7 @@ export const UI_JS = `
   }
 
   function signOut(message) {
-    access = null; refresh = null; me = null; drawn = {}; names = {}; oldest = null;
+    access = null; refresh = null; me = null; drawn = {}; names = {}; oldest = null; applying = false; $('alertEmail').value = '';
     ['devices', 'users', 'audit', 'server', 'pairResult', 'userResult'].forEach(function (id) { $(id).textContent = ''; });
     $('loginError').textContent = message || '';
     show(false);

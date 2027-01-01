@@ -18,6 +18,7 @@ import { Hub } from './realtime.js';
 import { permissionSchema, playbackModeSchema } from './protocol.js';
 import { housekeeping, type HousekeepingResult } from './housekeeping.js';
 import { logSerializers } from './http.js';
+import { UpdateService, UPDATE_COMMAND } from './updates.js';
 import { UI_CSP, UI_CSS, UI_HTML, UI_JS } from './ui.js';
 
 declare module 'fastify' {
@@ -35,6 +36,7 @@ export interface AppContext {
   hub: Hub;
   audit: Audit;
   nav: NavidromeClient;
+  updates: UpdateService;
   housekeeping: () => HousekeepingResult;
 }
 
@@ -42,7 +44,7 @@ const username = z.string().min(3).max(40).regex(/^[A-Za-z0-9._-]+$/);
 const deviceName = z.string().trim().min(1).max(60);
 const capsSchema = z.array(permissionSchema).max(10);
 
-export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: typeof fetch; logStream?: NodeJS.WritableStream } = {}): Promise<AppContext> {
+export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: typeof fetch; updateFetch?: typeof fetch; logStream?: NodeJS.WritableStream } = {}): Promise<AppContext> {
   const app = Fastify({
     logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers.range'], serializers: logSerializers, ...(opts.logStream ? { stream: opts.logStream } : {}) },
     // NC-001 : on ne fait confiance qu'au proxy local ; l'adresse client est celle ajoutee par CE proxy (la plus a droite).
@@ -61,6 +63,7 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   const manifests = new ManifestService(db, nav);
   const links = new LinkService(config.streamSecrets, config.streamBaseUrl);
   const hub = new Hub(devices, auth, audit, links, app.log);
+  const updates = new UpdateService({ version: VERSION, serverUrl: config.updateServerUrl, dataDir: config.dataDir, statusFile: config.updateStatusFile, fetchImpl: opts.updateFetch });
   const startedAt = Date.now();
   // NC-005 : delais de reception des requetes (anti-slowloris). Sans effet sur les flux audio ni les WebSocket.
   app.server.headersTimeout = 15_000;
@@ -69,6 +72,13 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
   const runHousekeeping = () => { try { const r = housekeeping(db); app.log.info(r, 'purge terminee'); return r; } catch (e) { app.log.warn({ err: e }, 'purge impossible'); return { sessions: 0, pairingCodes: 0, pendingDevices: 0, commands: 0, hashes: 0 }; } };
   runHousekeeping();
   const hkTimer = setInterval(runHousekeeping, 6 * 3600_000); hkTimer.unref();
+  // Mises a jour : peu apres le demarrage puis toutes les 12 h (decale au hasard pour ne pas interroger tous en meme temps).
+  let upTimer: NodeJS.Timeout | undefined;
+  const planUpdateCheck = (delay: number) => {
+    upTimer = setTimeout(() => { void updates.check().catch((e: unknown) => app.log.warn({ err: e }, 'recherche de mise a jour impossible')).finally(() => planUpdateCheck(12 * 3600_000 + Math.random() * 3600_000)); }, delay);
+    upTimer.unref();
+  };
+  if (config.env !== 'test' && updates.enabled) planUpdateCheck(60_000 + Math.random() * 240_000);
 
   await app.register(helmet, { contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }, hsts: { maxAge: 63072000, includeSubDomains: true }, referrerPolicy: { policy: 'no-referrer' } });
   await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
@@ -133,6 +143,35 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     try { navidrome = await nav.ping(); } catch { /* indisponible */ }
     const counts = hub.onlineCount();
     return { version: VERSION, uptimeSec: Math.round((Date.now() - startedAt) / 1000), navidrome, connectedDevices: counts.devices, connectedControllers: counts.controllers, relayEnabled: config.relayEnabled };
+  });
+
+  // ---- mises a jour ----
+  app.get('/api/updates', { preHandler: requireAuth }, async (req) => {
+    if (me(req).role !== 'admin') return updates.info();
+    const creator = auth.listUsers().find((u) => u.role === 'admin' && !u.disabled);
+    return { ...updates.info(), alerts: updates.alerts, email: updates.email, suggestedEmail: creator?.email ?? null, apply: updates.applyState(), command: UPDATE_COMMAND };
+  });
+  // Ouvert a tous les comptes : si une mise a jour existe, c'est l'administrateur qui recoit l'e-mail.
+  app.post('/api/updates/check', { preHandler: requireAuth, config: strict(6) }, async () => {
+    const r = await updates.check(true);
+    return { ...r, adminNotified: r.updateAvailable && updates.alerts === 'active' };
+  });
+  app.put('/api/updates/alerts', { preHandler: requireAdmin, config: strict(5) }, async (req) => {
+    const { email } = z.object({ email: z.email().max(254) }).parse(req.body);
+    const alerts = await updates.subscribe(email);
+    audit.log({ actorType: 'user', actorId: me(req).id, action: 'update.alerts_on', ip: req.ip });
+    return { alerts };
+  });
+  app.delete('/api/updates/alerts', { preHandler: requireAdmin }, async (req, reply) => {
+    await updates.unsubscribe();
+    audit.log({ actorType: 'user', actorId: me(req).id, action: 'update.alerts_off', ip: req.ip });
+    return reply.code(204).send();
+  });
+  app.post('/api/updates/apply', { preHandler: requireAdmin, config: strict(5) }, async (req, reply) => {
+    await updates.check();
+    updates.requestApply();
+    audit.log({ actorType: 'user', actorId: me(req).id, action: 'update.requested', ip: req.ip, details: { from: VERSION, to: updates.info().latest } });
+    return reply.code(202).send({ status: 'requested' });
   });
 
   // ---- authentification ----
@@ -360,6 +399,6 @@ export async function buildApp(config: Config, opts: { db?: Db; fetchImpl?: type
     });
   }
 
-  app.addHook('onClose', async () => { clearInterval(hkTimer); hub.closeAll(); });
-  return { app, db, auth, devices, hub, audit, nav, housekeeping: () => housekeeping(db) };
+  app.addHook('onClose', async () => { clearInterval(hkTimer); clearTimeout(upTimer); hub.closeAll(); });
+  return { app, db, auth, devices, hub, audit, nav, updates, housekeeping: () => housekeeping(db) };
 }

@@ -18,7 +18,7 @@ mkdir -p "$WORK/data" "$WORK/etc"
 
 NODE="$(node_bin)"; [ -x "$NODE" ] || NODE="$(command -v node)"
 "$NODE" "$NIAL_ROOT/current/dist/cli.js" backup "$WORK/data/nial.db" >/dev/null 2>&1 || die "Sauvegarde de la base impossible"
-for f in server-signing.key stream-secrets; do
+for f in server-signing.key stream-secrets updates.json; do
   [ -f "$DATA_DIR/$f" ] && cp -p "$DATA_DIR/$f" "$WORK/data/$f"
 done
 cp -p "$NIAL_ETC"/* "$WORK/etc/" 2>/dev/null || true
