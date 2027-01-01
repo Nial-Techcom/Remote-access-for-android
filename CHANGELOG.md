@@ -3,6 +3,8 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
 ## [Non publie]
+
+## [0.1.6] - 2027-01-01
 ### Ajoute
 - Recherche de mises a jour (deux fois par jour, ou a la demande de tout utilisateur depuis la page web et le Controller), par le serveur NIAL (`UPDATE_SERVER_URL`, vide pour desactiver).
 - Alerte par e-mail a l'administrateur quand une version est disponible : a activer dans Parametres, avec confirmation de l'adresse et desinscription en un clic.

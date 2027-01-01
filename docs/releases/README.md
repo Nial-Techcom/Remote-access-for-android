@@ -4,6 +4,7 @@ Chaque version publiée a sa fiche d'installation. Les versions `0.x` sont des *
 
 | Version | Contenu | Statut | Fiche |
 |---|---|---|---|
+| 0.1.6 | Recherche de mises à jour, alertes par e-mail, mise à jour depuis la page web | Préversion | [v0.1.6](v0.1.6/INSTALLATION.md) |
 | 0.1.5 | Corrige `ws` (déni de service), nouvelle interface du Controller et de la page web, comptes et journal dans la page web | Préversion | [v0.1.5](v0.1.5/INSTALLATION.md) |
 | 0.1.4 | `ALLOW_LAN_HTTP` (http sur réseau local), avertissement des Clients pas à jour, Controller iPhone/Windows/Linux | Préversion | [v0.1.4](v0.1.4/INSTALLATION.md) |
 | 0.1.3 | Page web d'administration minimale (`/`) : état de l'API, appareils, codes d'association | Préversion | [v0.1.3](v0.1.3/INSTALLATION.md) |
