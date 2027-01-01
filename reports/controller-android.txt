@@ -1,7 +1,7 @@
 # controller-android — success
-commit: 2e664938943f41dafbd5f229473c50b855a1a7fb
-run: 53187956944 (tentative 1)
-date: 2027-01-01T19:32:26Z
+commit: 76758c4d0f1c283d5039945e9c564679468dcf25
+run: 53193670856 (tentative 1)
+date: 2027-01-01T20:20:13Z
 
 Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 Framework • revision d8a9f9a52e (1 year, 11 months ago) • 2025-01-31 16:07:18 -0500
@@ -149,11 +149,12 @@ Try `flutter pub outdated` for more information.
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : petit téléphone
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : téléphone, texte agrandi
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: tous les écrans tiennent : ordinateur
+✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: recherche de mise à jour du serveur depuis le menu
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: pause et validation depuis la liste
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: toucher un morceau d'album le lit sur le téléphone choisi, pas sur un téléphone hors ligne
 ✅ /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/test/screens_test.dart: une playlist peut être téléchargée
 
-🎉 13 tests passed.
+🎉 14 tests passed.
 
 Running Gradle task 'assembleRelease'...                        
 Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
@@ -163,7 +164,7 @@ Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
 Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 7712 bytes (99.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 7576 bytes (99.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
 Caught exception: Already watching path: /home/runner/work/Remote-access-for-android/Remote-access-for-android/apps/controller/android
-Running Gradle task 'assembleRelease'...                          187.4s
+Running Gradle task 'assembleRelease'...                          211.9s
 ✓ Built build/app/outputs/flutter-apk/app-release.apk (48.8MB)
